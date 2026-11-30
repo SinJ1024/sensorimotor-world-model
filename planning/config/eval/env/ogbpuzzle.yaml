@@ -1,0 +1,49 @@
+# @package _global_
+#
+# OGBench Puzzle (3x3) planning-eval config. Env: planning/puzzle_env.py registers swm/OGBPuzzle-v0
+# on OGBench's own PuzzleEnv (stable-worldmodel 0.0.6 does not vendor it). Data: LeWAM's
+# puzzle_expert.h5 (Hugging Face LeWAM/lewam-puzzle), split 90 / 10 by episode.
+# Same protocol as the other tasks: the start is the arm state (qpos, qvel) and the nine button
+# states of a held-out row, the goal is the row 25 steps later in the same episode.
+# Success (checked after every step): every button equals its state in the goal row AND the end
+# effector is within eef_threshold (4 cm) of its position in the goal row. The second condition is
+# LeWAM's protocol; without it a task whose buttons do not change within 25 steps is solved before
+# it starts. world.eef_threshold=.inf gives the buttons-only rule.
+#
+# ob_type pixels with an opaque arm is how the frames of the dataset were rendered (camera
+# front_pixels); the eval mixes dataset frames and env frames, so both must match.
+
+world:
+  env_name: swm/OGBPuzzle-v0
+  env_type: 3x3
+  ob_type: pixels
+  pixel_transparent_arm: false
+  width: 224
+  height: 224
+  visualize_info: false
+  terminate_at_goal: true
+  eef_threshold: 0.04
+
+eval:
+  dataset_name: puzzle_expert_eval
+  callables:
+    - method: set_state
+      args:
+        qpos:
+          value: qpos
+        qvel:
+          value: qvel
+        button_states:
+          value: button_states
+    - method: set_target_button_states
+      args:
+        target_button_states:
+          value: goal_button_states
+    - method: set_goal_effector
+      args:
+        goal_effector:
+          value: goal_proprio_effector_pos
+
+dataset:
+  keys_to_cache:
+    - action
