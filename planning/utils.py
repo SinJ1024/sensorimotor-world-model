@@ -309,10 +309,12 @@ def save_embeddings(model, dataset, path, batch_size: int, max_items: int | None
 
     with torch.inference_mode():
         for batch in loader:
+            # Images are not stored: next to "pixels", the goal-conditioned datasets add
+            # "goal_pixels", which as float32 would be 2.3 GiB for 4096 frames of 224 px.
             keys = [
                 key
                 for key, value in batch.items()
-                if torch.is_tensor(value) and key != "pixels"
+                if torch.is_tensor(value) and not key.endswith("pixels")
             ]
             batch = _move_batch_to_device(batch, device)
             if "action" in batch:

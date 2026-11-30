@@ -1,0 +1,38 @@
+# @package _global_
+#
+# OGBench PointMaze-Large planning-eval config (stable-worldmodel 0.0.6 swm/OGBPointMaze-v0; data:
+# the official pointmaze-large-navigate-v0 states rendered by planning/scripts/
+# convert_pointmaze_ogbench.py). Same protocol as the other tasks: the start is the (qpos, qvel)
+# of a held-out row, the goal is the position 25 steps later on the same trajectory.
+# Success (the env's own rule, checked after every step): the point within 1.0 of the goal
+# position (the maze cells are 4.0 wide; one step moves the point by at most 0.2).
+#
+# ob_type must be pixels: with ob_type states the env draws a marker at the goal position, which
+# would show the goal inside the observation. The callables are looked up on env.unwrapped
+# (OGBench's maze env): set_state(qpos, qvel) and set_goal(goal_xy=...).
+
+world:
+  env_name: swm/OGBPointMaze-v0
+  maze_type: large
+  ob_type: pixels
+  width: 224
+  height: 224
+  terminate_at_goal: true
+
+eval:
+  dataset_name: pointmaze_large_eval
+  callables:
+    - method: set_state
+      args:
+        qpos:
+          value: qpos
+        qvel:
+          value: qvel
+    - method: set_goal
+      args:
+        goal_xy:
+          value: goal_qpos
+
+dataset:
+  keys_to_cache:
+    - action
