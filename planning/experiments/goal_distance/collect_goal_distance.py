@@ -27,7 +27,9 @@ import sys
 from pathlib import Path
 
 HEAD = "policy_mlp_c2k1_noact"
-INVERSE = {"reacher": "reacher_inverse_lambda_1", "reacher_mix": "reacher_mix_inverse"}
+INVERSE = {"reacher": "reacher_inverse_lambda_1", "reacher_mix": "reacher_mix_inverse",
+           "tworoom": "tworoom_inverse_lambda_0p1", "pusht": "pusht_inverse_lambda_30", "cube": "cube_inverse_lambda_1"}
+ENV_SLUG = {"reacher": "reacher", "reacher_mix": "reacher", "tworoom": "tworoom", "pusht": "pusht", "cube": "ogbcube"}
 LABELS = ["cem30", "cem10", "cem5", "policy", "mean30", "mean10", "mean5"]
 COLUMNS = (["dataset", "setting", "goal_frames", "goal_env_steps", "seed", "run", "clip_frames", "trained", "step",
             "val_head_loss", "explained_variance", "train_pred_loss", "val_pred_loss", "effective_rank",
@@ -105,17 +107,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out", nargs="?", help="CSV file (default: stdout)")
     ap.add_argument("--runs-root", type=Path, default=Path(f"/scratch/{user}/smwm-runs"))
-    ap.add_argument("--eval-roots", type=Path, nargs="+",
-                    default=[Path(f"/scratch/{user}/smwm-warmstart-eval/reacher"),
-                             Path(f"/scratch/{user}/smwm-speed-bench/reacher")])
-    ap.add_argument("--datasets", nargs="+", default=["reacher", "reacher_mix"])
+    ap.add_argument("--eval-roots", type=Path, nargs="+", default=None,
+                    help="default: the warm-start and speed-bench eval folders of each dataset's environment")
+    ap.add_argument("--datasets", nargs="+", default=["reacher", "reacher_mix"], choices=sorted(INVERSE))
     ap.add_argument("--reference-seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     args = ap.parse_args()
 
     table = []
 
     def add(dataset, setting, goal, seed, run):
-        table.append(collect(args.runs_root, args.eval_roots, dataset, setting, goal, seed, run))
+        roots = args.eval_roots or [Path(f"/scratch/{user}/smwm-warmstart-eval/{ENV_SLUG[dataset]}"),
+                                    Path(f"/scratch/{user}/smwm-speed-bench/{ENV_SLUG[dataset]}")]
+        table.append(collect(args.runs_root, roots, dataset, setting, goal, seed, run))
 
     for dataset in args.datasets:
         for seed in args.reference_seeds:  # the next frame: SMWM

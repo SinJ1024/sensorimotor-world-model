@@ -102,6 +102,41 @@ Settings are environment variables, for example `DATASETS="reacher reacher_mix"`
 (15 more jobs) and `SEEDS="0"` runs one seed. To look at the configs before submitting, call
 `make_configs.py` by hand (its docstring has the usage).
 
+### More datasets (added 2026-11-30)
+
+`DATASETS` also takes `tworoom`, `pusht` and `cube`: the submit script picks the eval environment
+(`tworoom`, `pusht`, `ogbcube`) and a time limit per dataset, checks that the data files are still on
+`/scratch`, and the collector knows their SMWM and default-head reference runs
+(`collect_goal_distance.py --datasets tworoom pusht cube`). The template is again the saved config of
+`<dataset>_policy_mlp_c2k1_noact_goalfinal_seed0`, so the weight is the dataset's default (0.1, 30, 1).
+
+```bash
+DATASETS="pusht cube tworoom" SEEDS="0" bash planning/experiments/goal_distance/submit_goal_distance.sh   # dry run: 15 jobs
+```
+
+A 12-frame clip needs 56 rows of one episode, and the episodes of TwoRoom and Push-T are shorter
+than those of Cube and Reacher. Share of the default run's clips that a sweep run trains on
+(measured on the training files, frameskip 5):
+
+| dataset | episode length (rows) | default clips | `goal_clip_frames` 12 | `goal_clip_frames` 7 (`G` up to 5) |
+| --- | --- | ---: | ---: | ---: |
+| Cube, Reacher-Random, Reacher-PD | 201 | 1,728,000 | 74.0 % | 87.0 % |
+| Push-T | 49 to 246, median 123 | 1,950,980 | 57.0 % (1.1 % of the episodes give no clip) | 78.5 % |
+| TwoRoom | 31 to 101, median 101 | 747,678 | 40.3 % (5.2 % of the episodes give no clip) | 69.9 % |
+
+So on Push-T and TwoRoom a sweep run with `CLIP_FRAMES=12` has far fewer optimizer steps than the
+default head's run, and its absolute numbers are even less comparable with the reference rows than on
+Reacher. Within a dataset the runs still share their clips. `GS="1 2 3 5" CLIP_FRAMES=7` keeps more of
+the data at the price of the `G = 10` point (give such runs their own `GD_CONFIGS`).
+
+Expected cost per job on one A100, from the default runs' epoch times scaled by the share of clips,
+plus the seven evals: TwoRoom about 1.7 h, Push-T about 4.6 h, Cube about 10 h; seed 0 of the three
+datasets is about 82 GPU hours, three seeds about 245.
+
+PointMaze-Large and Puzzle are not in this script: their evals need their own job scripts
+(`experiments/pointmaze`, `experiments/puzzle`). For them, write the configs with `make_configs.py`
+from the task's `..._goalfinal_seed0` config and submit them with the task's `train_eval_*.sbatch`.
+
 A `G` above 10 does not fit into a 12-frame clip and is refused. Runs with another `CLIP_FRAMES`
 train on other clips: compare them only among themselves, and give them their own config
 directory (`GD_CONFIGS=...`). The run name does not record `CLIP_FRAMES`; the config and the
