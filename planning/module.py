@@ -447,6 +447,43 @@ class PolicyModel(nn.Module):
         return self.out(h).reshape(B, self.num_future, self.action_dim)
 
 
+def pldm_regularizer(z, eps=1e-4):
+    """Anti-collapse terms of PLDM (Sobal et al., 2025), ported from
+    stable-worldmodel's ``PLDMLoss`` / ``VCReg`` (stable_worldmodel/wm/loss.py at
+    21446f1e) and computed in float32.
+
+    z: (B, T, D) projected embeddings of the clip. Returns the unweighted terms:
+      std        hinge on the per-dimension std over the batch, per time step
+      std_t      hinge on the per-dimension std over time, per sample
+      cov        off-diagonal covariance over the batch, per time step
+      cov_t      off-diagonal covariance over time, per sample
+      temp_align MSE between consecutive embeddings (temporal smoothness)
+    As upstream, the variance terms use batch-centred embeddings and unbiased
+    estimates; temp_align uses the raw embeddings.
+    """
+    z = z.float()
+    temp_align = F.mse_loss(z[:, :-1], z[:, 1:])
+    zc = z - z.mean(dim=0, keepdim=True)
+
+    def std_loss(x):  # x: (N, M, D); std over dim 0 for every (m, d)
+        std = (x.var(dim=0) + eps).sqrt()
+        return F.relu(1.0 - std).mean()
+
+    def cov_loss(x):  # x: (N, M, D); covariance over dim 0 for every m
+        n, _, d = x.shape
+        cov = torch.einsum("nmi,nmj->mij", x, x) / (n - 1)
+        diag = torch.diagonal(cov, dim1=-2, dim2=-1).pow(2).sum(dim=-1)
+        return ((cov.pow(2).sum(dim=(-1, -2)) - diag) / (d * d - d)).mean()
+
+    return {
+        "std": std_loss(zc),
+        "std_t": std_loss(zc.transpose(0, 1)),
+        "cov": cov_loss(zc),
+        "cov_t": cov_loss(zc.transpose(0, 1)),
+        "temp_align": temp_align,
+    }
+
+
 class SIGReg(torch.nn.Module):
     """Sketch Isotropic Gaussian Regularizer"""
 

@@ -1,0 +1,93 @@
+tier	run	method	task	seed	eval_env	train_file	validation_file	planning_file	gpu_hours	hours_basis
+1	pointmaze_large_pldm_seed0	PLDM	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+1	pointmaze_large_inverse_lambda_0p1_seed0	SMWM	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+1	pointmaze_large_sigreg_seed0	LeWM	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+1	pointmaze_large_lewam_nosigreg_seed0	LeWAM w/o SIGReg	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
+1	reacher_mix_pldm_seed0	PLDM	Reacher-PD	0	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
+1	puzzle_pldm_seed0	PLDM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+1	puzzle_inverse_lambda_1_seed0	SMWM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+1	puzzle_sigreg_seed0	LeWM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+1	pointmaze_large_dinowm_seed0	DINO-WM	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+1	puzzle_lewam_nosigreg_seed0	LeWAM w/o SIGReg	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+1	puzzle_dinowm_seed0	DINO-WM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+1	reacher_mix_dinowm_seed0	DINO-WM	Reacher-PD	0	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+2	tworoom_pldm_seed1	PLDM	TwoRoom	1	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
+2	tworoom_pldm_seed2	PLDM	TwoRoom	2	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
+2	pointmaze_large_pldm_seed1	PLDM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_pldm_seed2	PLDM	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_inverse_lambda_0p1_seed1	SMWM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_inverse_lambda_0p1_seed2	SMWM	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_sigreg_seed1	LeWM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_sigreg_seed2	LeWM	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+2	pointmaze_large_lewam_nosigreg_seed1	LeWAM w/o SIGReg	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
+2	pointmaze_large_lewam_nosigreg_seed2	LeWAM w/o SIGReg	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
+2	pusht_pldm_seed1	PLDM	Push-T	1	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	6.9	measured
+2	pusht_pldm_seed2	PLDM	Push-T	2	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	6.9	measured
+2	reacher_mix_pldm_seed1	PLDM	Reacher-PD	1	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
+2	reacher_mix_pldm_seed2	PLDM	Reacher-PD	2	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
+2	tworoom_dinowm_seed1	DINO-WM	TwoRoom	1	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	7.7	measured
+2	tworoom_dinowm_seed2	DINO-WM	TwoRoom	2	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	7.7	measured
+2	reacher_pldm_seed1	PLDM	Reacher-Random	1	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	8.12	measured
+2	reacher_pldm_seed2	PLDM	Reacher-Random	2	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	8.12	measured
+2	cube_pldm_seed1	PLDM	Cube	1	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
+2	cube_pldm_seed2	PLDM	Cube	2	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
+2	puzzle_pldm_seed1	PLDM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+2	puzzle_pldm_seed2	PLDM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+2	puzzle_inverse_lambda_1_seed1	SMWM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	puzzle_inverse_lambda_1_seed2	SMWM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	puzzle_sigreg_seed1	LeWM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	puzzle_sigreg_seed2	LeWM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	pointmaze_large_dinowm_seed1	DINO-WM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+2	pointmaze_large_dinowm_seed2	DINO-WM	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+2	puzzle_lewam_nosigreg_seed1	LeWAM w/o SIGReg	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+2	puzzle_lewam_nosigreg_seed2	LeWAM w/o SIGReg	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+2	cube_dinowm_seed1	DINO-WM	Cube	1	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
+2	cube_dinowm_seed2	DINO-WM	Cube	2	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
+2	puzzle_dinowm_seed1	DINO-WM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+2	puzzle_dinowm_seed2	DINO-WM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+2	reacher_mix_dinowm_seed1	DINO-WM	Reacher-PD	1	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+2	reacher_mix_dinowm_seed2	DINO-WM	Reacher-PD	2	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+2	reacher_dinowm_seed1	DINO-WM	Reacher-Random	1	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
+2	reacher_dinowm_seed2	DINO-WM	Reacher-Random	2	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
+2	pusht_dinowm_seed1	DINO-WM	Push-T	1	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
+2	pusht_dinowm_seed2	DINO-WM	Push-T	2	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
+3	tworoom_pldm_seed3	PLDM	TwoRoom	3	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
+3	tworoom_pldm_seed4	PLDM	TwoRoom	4	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
+3	pointmaze_large_pldm_seed3	PLDM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_pldm_seed4	PLDM	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_inverse_lambda_0p1_seed3	SMWM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_inverse_lambda_0p1_seed4	SMWM	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_sigreg_seed3	LeWM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_sigreg_seed4	LeWM	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
+3	pointmaze_large_lewam_nosigreg_seed3	LeWAM w/o SIGReg	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
+3	pointmaze_large_lewam_nosigreg_seed4	LeWAM w/o SIGReg	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
+3	pusht_pldm_seed3	PLDM	Push-T	3	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	6.9	measured
+3	pusht_pldm_seed4	PLDM	Push-T	4	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	6.9	measured
+3	reacher_mix_pldm_seed3	PLDM	Reacher-PD	3	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
+3	reacher_mix_pldm_seed4	PLDM	Reacher-PD	4	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
+3	tworoom_dinowm_seed3	DINO-WM	TwoRoom	3	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	7.7	measured
+3	tworoom_dinowm_seed4	DINO-WM	TwoRoom	4	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	7.7	measured
+3	reacher_pldm_seed3	PLDM	Reacher-Random	3	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	8.12	measured
+3	reacher_pldm_seed4	PLDM	Reacher-Random	4	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	8.12	measured
+3	cube_pldm_seed3	PLDM	Cube	3	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
+3	cube_pldm_seed4	PLDM	Cube	4	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
+3	puzzle_pldm_seed3	PLDM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+3	puzzle_pldm_seed4	PLDM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+3	puzzle_inverse_lambda_1_seed3	SMWM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	puzzle_inverse_lambda_1_seed4	SMWM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	puzzle_sigreg_seed3	LeWM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	puzzle_sigreg_seed4	LeWM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	pointmaze_large_dinowm_seed3	DINO-WM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+3	pointmaze_large_dinowm_seed4	DINO-WM	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+3	puzzle_lewam_nosigreg_seed3	LeWAM w/o SIGReg	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+3	puzzle_lewam_nosigreg_seed4	LeWAM w/o SIGReg	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+3	cube_dinowm_seed3	DINO-WM	Cube	3	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
+3	cube_dinowm_seed4	DINO-WM	Cube	4	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
+3	puzzle_dinowm_seed3	DINO-WM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+3	puzzle_dinowm_seed4	DINO-WM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+3	reacher_mix_dinowm_seed3	DINO-WM	Reacher-PD	3	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+3	reacher_mix_dinowm_seed4	DINO-WM	Reacher-PD	4	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+3	reacher_dinowm_seed3	DINO-WM	Reacher-Random	3	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
+3	reacher_dinowm_seed4	DINO-WM	Reacher-Random	4	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
+3	pusht_dinowm_seed3	DINO-WM	Push-T	3	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
+3	pusht_dinowm_seed4	DINO-WM	Push-T	4	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured

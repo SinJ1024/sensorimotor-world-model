@@ -69,7 +69,65 @@ predictor:
 inverse:
   hidden_dim: 256
 
+# jepa: ViT-Tiny encoder + projector + AR predictor (SMWM, LeWM, PLDM differ only in loss)
+# dinowm: DINO-WM baseline, frozen DINOv2 patch features + causal ViT predictor (dinowm.py)
+# lewam: LeWAM baseline, ResNet-18 encoder + Mixture-of-Transformers dynamics and flow policy (lewam.py)
+model:
+  type: jepa
+
+# LeWAM baseline (model.type: lewam). Model and loss values = the release's configs/train/base.yaml and
+# gr.yaml (github.com/MinghaoFu/lewam at 83c47030), except w_reg, which is switched per run:
+# 0.04 is LeWAM, 0.0 its "w/o SIGReg" ablation. The optimiser, schedule, epochs, batch size and
+# precision are this file's (the release: 50 epochs, batch 128, lr 1.5e-4, weight decay 1e-4, fp32).
+lewam:
+  encoder_backbone: resnet18dp   # Diffusion Policy's ResNet-18: GroupNorm, random 202 px crop, 32 keypoints
+  encoder_size: tiny             # (ViT encoders only)
+  z_dim: 192
+  proj_hidden: 384
+  d_model: 192
+  n_heads: 4
+  depth: 4
+  dropout: 0.1
+  n_flow_steps: 8
+  num_actions_pred: 10           # action chunk of the policy, in env steps
+  num_states_pred: 1             # dynamics: the latent one frameskip ahead
+  action_head: flow              # flow | mse
+  state_head: mse                # flow | mse
+  history_len: 2
+  history_stride: 5              # env steps between the history frames (= frameskip)
+  goal_type: sampled             # none | terminal | sampled
+  H_max: 10                      # largest sampled goal horizon, in frameskip units
+  flow_alpha_act: 1.0
+  flow_alpha_state: 1.0
+  sigreg_grouped: true
+  sigreg_proj_dim: 0
+  p_drop_goal: 0.0
+  w_act: 1.0                     # action (policy) loss weight
+  w_dyn: 1.0                     # next-latent (dynamics) loss weight
+  w_reg: 0.04                    # SIGReg weight; 0.0 = no SIGReg
+
+# DINO-WM baseline (model.type: dinowm); defaults = stable-worldmodel's prejepa.yaml
+dinowm:
+  backbone: facebook/dinov2-small
+  action_emb_dim: 10
+  predictor:
+    depth: 6
+    heads: 16
+    mlp_dim: 2048
+    dim_head: 64
+    dropout: 0.1
+    emb_dropout: 0.0
+
 loss:
+  # PLDM baseline (Sobal et al., 2025): VCReg + temporal terms on the embeddings.
+  # Weights = stable-worldmodel's scripts/train/config/pldm.yaml (its IDM weight is 0).
+  pldm:
+    enabled: false
+    std: 18.0
+    std_t: 0.7
+    cov: 12.0
+    cov_t: 0.0
+    temp_align: 0.2
   sigreg:
     weight: 0.0
     kwargs:

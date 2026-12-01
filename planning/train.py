@@ -28,6 +28,7 @@ from module import (
     MLP,
     PolicyModel,
     SIGReg,
+    pldm_regularizer,
 )
 from utils import (
     ModelObjectCallBack,
@@ -283,6 +284,16 @@ def forward_step(self, batch, stage, cfg):
         output["sigreg_loss"] = self.sigreg(emb.transpose(0, 1))
         output["loss"] = output["loss"] + lambd_sigreg * output["sigreg_loss"]
 
+    # PLDM baseline (loss.pldm.enabled): VCReg + temporal terms on the clip's embeddings,
+    # each weighted by loss.pldm.<term>; a term with weight 0 is only logged.
+    pldm_cfg = cfg.loss.get("pldm") or {}
+    if pldm_cfg.get("enabled", False):
+        for name, value in pldm_regularizer(emb).items():
+            output[f"pldm_{name}_loss"] = value
+            weight = float(pldm_cfg.get(name, 0.0) or 0.0)
+            if weight:
+                output["loss"] = output["loss"] + weight * value
+
     if stage != "fit":
         output["emb"] = emb.detach()
 
@@ -300,6 +311,13 @@ def run(cfg):
     # constructed before Manager is called. Seed here as well so cfg.seed controls
     # parameter initialization and the complete data pipeline.
     pl.seed_everything(int(cfg.seed), workers=True)
+
+    # model.type: jepa (default; SMWM, LeWM and PLDM differ only in their losses),
+    # dinowm (frozen DINOv2 patch features + causal ViT predictor, see dinowm.py) or
+    # lewam (LeWAM: ResNet-18 encoder + Mixture-of-Transformers dynamics and flow policy, see lewam.py).
+    model_type = str(cfg.get("model", {}).get("type", "jepa"))
+    if model_type not in ("jepa", "dinowm", "lewam"):
+        raise ValueError(f"Unknown model.type={model_type!r} (jepa | dinowm | lewam)")
 
     history_size = int(cfg.wm.get("history_size", 1))
     # The policy regularizer needs context + num_future - 1 steps in each clip.
@@ -330,7 +348,12 @@ def run(cfg):
             cfg.data.dataset.num_steps = required_steps
 
     goal_frame = policy_goal_frame_only(cfg)
-    if policy_goal_source(cfg) == "final":
+    if model_type == "lewam":
+        # LeWAM's own samples: two history frames, the next frame, a goal frame and ten actions
+        from lewam import LeWAMHDF5Dataset, lewam_dataset_kwargs
+
+        dataset_cls = partial(LeWAMHDF5Dataset, **lewam_dataset_kwargs(cfg))
+    elif policy_goal_source(cfg) == "final":
         dataset_cls = FinalGoalHDF5Dataset
     elif goal_frame:
         dataset_cls = partial(
@@ -386,80 +409,38 @@ def run(cfg):
     )
     data_module = spt.data.DataModule(train=train_loader, val=val_loader)
 
-    encoder = spt.backbone.utils.vit_hf(
-        cfg.encoder_scale,
-        patch_size=cfg.patch_size,
-        image_size=cfg.img_size,
-        pretrained=False,
-        use_mask_token=False,
-    )
-    hidden_dim = encoder.config.hidden_size
-    embed_dim = cfg.wm.get("embed_dim", hidden_dim)
-    effective_act_dim = cfg.data.dataset.frameskip * cfg.wm.action_dim
+    if model_type in ("dinowm", "lewam"):
+        # these models have their own losses; the loss block of the JEPA runs must be off
+        extra = {
+            "loss.inverse.weight": cfg.loss.inverse.weight,
+            "loss.sigreg.weight": cfg.loss.sigreg.weight,
+            "loss.policy.weight": policy_cfg.get("weight", 0.0),
+            "loss.goal_policy.weight": goal_cfg.get("weight", 0.0),
+            "loss.pldm.enabled": (cfg.loss.get("pldm") or {}).get("enabled", False),
+        }
+        if any(extra.values()):
+            raise ValueError(f"model.type={model_type} does not use the JEPA loss block; got {extra}")
+    if model_type == "dinowm":
+        from dinowm import build_dinowm, dinowm_forward_step
 
-    policy_model = None
-    if policy_cfg.get("weight", 0.0):
-        policy_model = PolicyModel(
-            embed_dim=embed_dim,
-            action_dim=effective_act_dim,
-            hidden_dim=policy_cfg.get("hidden_dim", 256),
-            use_action=bool(policy_cfg.get("use_action", True)),
-            num_future=int(policy_cfg.get("num_future", 1)),
-            context=int(policy_cfg.get("context", 2)),
-            arch=policy_cfg.get("arch", "mlp"),
-            depth=int(policy_cfg.get("depth", 2)),
-            input=policy_cfg.get("input", "endpoints"),
-            use_goal=policy_goal_source(cfg) != "none",
-        )
+        world_model = build_dinowm(cfg)
+        forward_fn = partial(dinowm_forward_step, cfg=cfg)
+    elif model_type == "lewam":
+        # action flow-matching loss + next-latent loss (+ lewam.w_reg * SIGReg; 0 = "w/o SIGReg")
+        from lewam import build_lewam, lewam_forward_step
 
-    goal_policy = None
-    if goal_cfg.get("weight", 0.0):
-        goal_policy = torch.nn.ModuleDict(
-            {
-                str(int(G)): GoalConditionedPolicy(
-                    embed_dim=embed_dim,
-                    action_dim=effective_act_dim,
-                    hidden_dim=goal_cfg.get("hidden_dim", 256),
-                    num_actions=int(goal_cfg.get("num_actions", 1)),
-                )
-                for G in sorted({int(g) for g in goal_cfg.get("goal_offsets", [2])})
-            }
-        )
-
-    world_model = JEPA(
-        encoder=encoder,
-        predictor=ARPredictor(
-            num_frames=cfg.wm.history_size,
-            input_dim=embed_dim,
-            hidden_dim=hidden_dim,
-            output_dim=hidden_dim,
-            **cfg.predictor,
-        ),
-        action_encoder=Embedder(input_dim=effective_act_dim, emb_dim=embed_dim),
-        projector=MLP(
-            input_dim=hidden_dim,
-            output_dim=embed_dim,
-            hidden_dim=2048,
-            norm_fn=torch.nn.BatchNorm1d,
-        ),
-        pred_proj=MLP(
-            input_dim=hidden_dim,
-            output_dim=embed_dim,
-            hidden_dim=2048,
-            norm_fn=torch.nn.BatchNorm1d,
-        ),
-        inverse_model=InverseModel(
-            embed_dim=embed_dim,
-            action_dim=effective_act_dim,
-            hidden_dim=cfg.inverse.get("hidden_dim", 256),
-        ),
-        policy_model=policy_model,
-        goal_policy=goal_policy,
-    )
+        world_model = build_lewam(cfg)
+        forward_fn = partial(lewam_forward_step, cfg=cfg)
+    else:
+        world_model = build_jepa_for_training(cfg, policy_cfg, goal_cfg)
+        forward_fn = partial(forward_step, cfg=cfg)
+    n_train = sum(p.numel() for p in world_model.parameters() if p.requires_grad)
+    n_all = sum(p.numel() for p in world_model.parameters())
+    print(f"model.type={model_type}: {n_train:,} trainable / {n_all:,} parameters", flush=True)
 
     module_kwargs = {
         "model": world_model,
-        "forward": partial(forward_step, cfg=cfg),
+        "forward": forward_fn,
         "optim": {
             "model_opt": {
                 "modules": "model",
@@ -472,7 +453,7 @@ def run(cfg):
             }
         },
     }
-    if cfg.loss.sigreg.weight:
+    if cfg.loss.sigreg.weight or (model_type == "lewam" and float(cfg.lewam.w_reg) > 0):
         module_kwargs["sigreg"] = SIGReg(**cfg.loss.sigreg.kwargs)
 
     module = spt.Module(**module_kwargs)
@@ -559,15 +540,96 @@ def run(cfg):
     if barrier is not None:
         barrier("save_embeddings_start")
     if manager._trainer.is_global_zero:
-        save_embeddings(
-            manager.instantiated_module.model,
-            val_set,
-            run_dir / "final_embeddings.pt",
-            batch_size=int(cfg.loader.batch_size),
-            max_items=cfg.get("artifacts", {}).get("embedding_subset_size"),
-        )
+        if model_type in ("jepa", "lewam"):
+            save_embeddings(
+                manager.instantiated_module.model,
+                val_set,
+                run_dir / "final_embeddings.pt",
+                batch_size=int(cfg.loader.batch_size),
+                max_items=cfg.get("artifacts", {}).get("embedding_subset_size"),
+            )
+        else:
+            # DINO-WM latents are 256 x 384 patch features per frame (about 3 GB for the
+            # 4096 clips the JEPA runs save): write only the marker that training finished.
+            torch.save({"skipped": f"model.type={model_type}: patch latents not saved"},
+                       run_dir / "final_embeddings.pt")
     if barrier is not None:
         barrier("save_embeddings_end")
+
+
+def build_jepa_for_training(cfg, policy_cfg, goal_cfg):
+    encoder = spt.backbone.utils.vit_hf(
+        cfg.encoder_scale,
+        patch_size=cfg.patch_size,
+        image_size=cfg.img_size,
+        pretrained=False,
+        use_mask_token=False,
+    )
+    hidden_dim = encoder.config.hidden_size
+    embed_dim = cfg.wm.get("embed_dim", hidden_dim)
+    effective_act_dim = cfg.data.dataset.frameskip * cfg.wm.action_dim
+
+    policy_model = None
+    if policy_cfg.get("weight", 0.0):
+        policy_model = PolicyModel(
+            embed_dim=embed_dim,
+            action_dim=effective_act_dim,
+            hidden_dim=policy_cfg.get("hidden_dim", 256),
+            use_action=bool(policy_cfg.get("use_action", True)),
+            num_future=int(policy_cfg.get("num_future", 1)),
+            context=int(policy_cfg.get("context", 2)),
+            arch=policy_cfg.get("arch", "mlp"),
+            depth=int(policy_cfg.get("depth", 2)),
+            input=policy_cfg.get("input", "endpoints"),
+            use_goal=policy_goal_source(cfg) != "none",
+        )
+
+    goal_policy = None
+    if goal_cfg.get("weight", 0.0):
+        goal_policy = torch.nn.ModuleDict(
+            {
+                str(int(G)): GoalConditionedPolicy(
+                    embed_dim=embed_dim,
+                    action_dim=effective_act_dim,
+                    hidden_dim=goal_cfg.get("hidden_dim", 256),
+                    num_actions=int(goal_cfg.get("num_actions", 1)),
+                )
+                for G in sorted({int(g) for g in goal_cfg.get("goal_offsets", [2])})
+            }
+        )
+
+    world_model = JEPA(
+        encoder=encoder,
+        predictor=ARPredictor(
+            num_frames=cfg.wm.history_size,
+            input_dim=embed_dim,
+            hidden_dim=hidden_dim,
+            output_dim=hidden_dim,
+            **cfg.predictor,
+        ),
+        action_encoder=Embedder(input_dim=effective_act_dim, emb_dim=embed_dim),
+        projector=MLP(
+            input_dim=hidden_dim,
+            output_dim=embed_dim,
+            hidden_dim=2048,
+            norm_fn=torch.nn.BatchNorm1d,
+        ),
+        pred_proj=MLP(
+            input_dim=hidden_dim,
+            output_dim=embed_dim,
+            hidden_dim=2048,
+            norm_fn=torch.nn.BatchNorm1d,
+        ),
+        inverse_model=InverseModel(
+            embed_dim=embed_dim,
+            action_dim=effective_act_dim,
+            hidden_dim=cfg.inverse.get("hidden_dim", 256),
+        ),
+        policy_model=policy_model,
+        goal_policy=goal_policy,
+    )
+
+    return world_model
 
 
 if __name__ == "__main__":

@@ -1,0 +1,67 @@
+# @package _global_
+#
+# OGBench Scene planning-eval config (stable-worldmodel 0.0.6 swm/OGBScene-v0; data from
+# stable-worldmodel's scripts/data/collect_scene.py, Hugging Face galilai-group/ogb_scene_single,
+# converted by planning/scripts/convert_scene_lance.py). Same protocol as Cube: start = the arm, cube,
+# drawer and window state (qpos, qvel) plus the two button states of a held-out frame; goal = the
+# state of every object 25 steps later. Success (task mode, checked every step): the cube within
+# 4 cm of its target, both buttons in their target state, drawer and window within 4 cm.
+# The env kwargs are those of collect_scene.py, except terminate_at_goal and the task mode.
+
+world:
+  env_name: swm/OGBScene-v0
+  ob_type: states
+  multiview: false
+  width: 224
+  height: 224
+  visualize_info: false
+  terminate_at_goal: true
+
+eval:
+  dataset_name: scene_single_expert_eval
+  callables:
+    - method: set_state
+      args:
+        qpos:
+          value: qpos
+        qvel:
+          value: qvel
+        button_state_0:
+          value: privileged_button_0_state
+        button_state_1:
+          value: privileged_button_1_state
+    - method: set_cube_target_pos
+      args:
+        cube_id:
+          value: 0
+          in_dataset: false
+        target_pos:
+          value: goal_privileged_block_0_pos
+        target_quat:
+          value: goal_privileged_block_0_quat
+    - method: set_target_button_state
+      args:
+        button_id:
+          value: 0
+          in_dataset: false
+        target_state:
+          value: goal_privileged_button_0_state
+    - method: set_target_button_state
+      args:
+        button_id:
+          value: 1
+          in_dataset: false
+        target_state:
+          value: goal_privileged_button_1_state
+    - method: set_target_drawer_pos
+      args:
+        target_pos:
+          value: goal_privileged_drawer_pos
+    - method: set_target_window_pos
+      args:
+        target_pos:
+          value: goal_privileged_window_pos
+
+dataset:
+  keys_to_cache:
+    - action

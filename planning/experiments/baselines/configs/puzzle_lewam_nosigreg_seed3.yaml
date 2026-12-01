@@ -1,0 +1,139 @@
+defaults:
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+  - _self_
+hydra:
+  run:
+    dir: ${oc.env:RUNS_ROOT,results}/_hydra/${subdir}
+  output_subdir: null
+seed: 3
+img_size: 224
+patch_size: 14
+encoder_scale: tiny
+num_workers: 8
+artifacts:
+  save_resolved_config: true
+  log_lightning_hparams: false
+  use_external_callbacks: false
+  save_model_object: false
+  embedding_subset_size: 4096
+trainer:
+  max_epochs: 10
+  devices: auto
+  accelerator: gpu
+  precision: bf16
+  gradient_clip_val: 1.0
+  val_check_interval: 500
+  limit_val_batches: 10
+  log_every_n_steps: 25
+loader:
+  batch_size: 256
+  num_workers: ${num_workers}
+  persistent_workers: true
+  prefetch_factor: 4
+  pin_memory: true
+optimizer:
+  type: AdamW
+  lr: 0.0001
+  weight_decay: 0.001
+training:
+  resume: false
+wandb:
+  enabled: true
+  log_config: false
+  config:
+    entity: pivashkov-mpi-is
+    project: sensorimotor-world-model
+    resume: never
+    log_model: false
+    name: train_puzzle_lewam_nosigreg_seed3
+validation_monitoring:
+  enabled: true
+  probe_ridge_alpha: 1.0
+wm:
+  history_size: 1
+  num_preds: 1
+  embed_dim: 192
+  action_dim: 5
+  observation_dim: 28
+  proprio_dim: 19
+predictor:
+  depth: 6
+  heads: 16
+  mlp_dim: 2048
+  dim_head: 64
+  dropout: 0.1
+  emb_dropout: 0.0
+inverse:
+  hidden_dim: 256
+loss:
+  sigreg:
+    weight: 0.0
+    kwargs:
+      knots: 17
+      num_proj: 1024
+  inverse:
+    weight: 0.0
+  policy:
+    weight: 0.0
+    use_action: true
+    num_future: 1
+    context: 2
+    arch: mlp
+    depth: 2
+    input: endpoints
+    goal_offset: 0
+    goal_offset_max: null
+    goal_source: offset
+  goal_policy:
+    weight: 0.0
+    goal_offsets:
+    - 2
+    num_actions: 1
+    hidden_dim: 256
+compile:
+  enabled: false
+data:
+  dataset:
+    num_steps: 2
+    frameskip: 5
+    name: puzzle_expert_train
+    cache_dir: ${oc.env:EXTERNAL_DATA_ROOT,data/external}
+    keys_to_load:
+    - pixels
+    - action
+    keys_to_cache:
+    - action
+subdir: puzzle_lewam_nosigreg_seed3
+final_training:
+  environment: OGBench-Puzzle
+  method: lewam_nosigreg
+  seed: 3
+model:
+  type: lewam
+lewam:
+  encoder_backbone: resnet18dp
+  encoder_size: tiny
+  z_dim: 192
+  proj_hidden: 384
+  d_model: 192
+  n_heads: 4
+  depth: 4
+  dropout: 0.1
+  n_flow_steps: 8
+  num_actions_pred: 10
+  num_states_pred: 1
+  action_head: flow
+  state_head: mse
+  history_len: 2
+  history_stride: 5
+  goal_type: sampled
+  H_max: 10
+  flow_alpha_act: 1.0
+  flow_alpha_state: 1.0
+  sigreg_grouped: true
+  sigreg_proj_dim: 0
+  p_drop_goal: 0.0
+  w_act: 1.0
+  w_dyn: 1.0
+  w_reg: 0.0

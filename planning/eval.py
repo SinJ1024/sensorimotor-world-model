@@ -100,7 +100,22 @@ def build_jepa(cfg):
 def load_jepa_from_run(run_dir: Path, device: str = "cuda", return_state: bool = False):
     run_dir = Path(run_dir)
     train_cfg = OmegaConf.load(run_dir / "config.yaml")
-    model = build_jepa(train_cfg)
+    model_type = str(train_cfg.get("model", {}).get("type", "jepa"))
+    if model_type == "dinowm":
+        # DINO-WM baseline: same CEM, cost = MSE to the goal's DINOv2 patch features
+        from dinowm import build_dinowm
+
+        model = build_dinowm(train_cfg)
+    elif model_type == "lewam":
+        # LeWAM baseline: same CEM, candidates imagined with LeWAM's dynamics from its two-frame
+        # history, cost = mean squared distance of the last imagined latent to the goal latent
+        from lewam import build_lewam
+
+        model = build_lewam(train_cfg)
+    elif model_type == "jepa":
+        model = build_jepa(train_cfg)
+    else:
+        raise ValueError(f"{run_dir}: unknown model.type={model_type!r}")
     ckpt = torch.load(
         run_dir / "checkpoints" / "last.ckpt", map_location="cpu", weights_only=False
     )
@@ -183,11 +198,26 @@ def configured_num_envs(cfg):
 def build_world(cfg, train_cfg=None):
     world_cfg = dict(cfg["world"])
     env_name = world_cfg.pop("env_name")
+    if env_name == "swm/OGBPuzzle-v0":
+        # stable-worldmodel does not vendor OGBench's puzzle: puzzle_env.py registers the id
+        import puzzle_env  # noqa: F401
     num_envs = int(world_cfg.pop("num_envs", cfg["eval"]["num_eval"]))
     frame_skip = int(world_cfg.pop("frame_skip", 1))
     train_history_size = 1
     if train_cfg is not None and "wm" in train_cfg:
         train_history_size = int(train_cfg.wm.get("history_size", 1) or 1)
+    if train_cfg is not None and str(train_cfg.get("model", {}).get("type", "jepa")) == "lewam":
+        # LeWAM's history: lewam.history_len frames, lewam.history_stride env steps apart. The frame
+        # stack below is spaced by the action block, so the two must agree.
+        train_history_size = int(train_cfg.lewam.history_len)
+        lewam_block = int(cfg.get("plan_config", {}).get("action_block", 1))
+        if train_history_size > 1 and int(train_cfg.lewam.history_stride) != lewam_block:
+            raise ValueError(
+                f"lewam.history_stride={train_cfg.lewam.history_stride} must equal "
+                f"plan_config.action_block={lewam_block}"
+            )
+    # eval.predictor_history (optional, not the paper protocol) plans with a shorter context.
+    train_history_size = int(cfg["eval"].get("predictor_history") or train_history_size)
     model_history_size = int(world_cfg.pop("history_size", train_history_size))
     action_block = int(cfg.get("plan_config", {}).get("action_block", 1))
     default_wrapper_history = (
@@ -278,6 +308,18 @@ def evaluate_run(run, cfg, out_dir: Path, dataset, episodes, start_steps):
         print(f"\n=== Loading {run['name']} from {run['run_dir']} ===")
         warm_mode = (cfg.get("warmstart") or {}).get("mode")
         model, train_cfg, policy_state = load_jepa_from_run(run["run_dir"], device=device, return_state=True)
+        pred_hist = cfg["eval"].get("predictor_history")
+        if pred_hist:
+            # Optional (not the paper protocol): plan a history-H model with only the last
+            # pred_hist frames. The predictor attends causally and is trained on every
+            # position of its clip, so its first positions are a valid shorter-context model.
+            if int(pred_hist) > model.predictor.num_frames:
+                raise ValueError(f"eval.predictor_history={pred_hist} exceeds the trained history "
+                                 f"{model.predictor.num_frames}")
+            model.predictor.num_frames = int(pred_hist)
+            run_result["predictor_history"] = int(pred_hist)
+            print(f"[{run['name']}] planning with predictor history {pred_hist} "
+                  f"(trained with {train_cfg.wm.get('history_size', 1)})")
         world = build_world(cfg, train_cfg=train_cfg)
         process = fit_processors(dataset, cfg["dataset"]["keys_to_cache"])
         transform = {

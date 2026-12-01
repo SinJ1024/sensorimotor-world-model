@@ -1,0 +1,13 @@
+run,method,dataset,seed,label,success_rate,plan_time_per_call_s,job
+pusht_lewam_nosigreg_seed0,lewam_nosigreg,pusht,0,cem10,62.0,109.839,1497692
+pusht_lewam_nosigreg_seed0,lewam_nosigreg,pusht,0,cem30,66.0,323.371,1497692
+pusht_lewam_nosigreg_seed0,lewam_nosigreg,pusht,0,cem5,51.0,56.834,1497692
+reacher_lewam_nosigreg_seed0,lewam_nosigreg,reacher,0,cem10,10.0,103.541,1497693
+reacher_lewam_nosigreg_seed0,lewam_nosigreg,reacher,0,cem30,13.0,301.913,1497693
+reacher_lewam_nosigreg_seed0,lewam_nosigreg,reacher,0,cem5,6.0,54.206,1497693
+reacher_mix_lewam_nosigreg_seed0,lewam_nosigreg,reacher_mix,0,cem10,19.0,113.554,1497694
+reacher_mix_lewam_nosigreg_seed0,lewam_nosigreg,reacher_mix,0,cem30,25.0,345.629,1497694
+reacher_mix_lewam_nosigreg_seed0,lewam_nosigreg,reacher_mix,0,cem5,16.0,60.577,1497694
+tworoom_lewam_nosigreg_seed0,lewam_nosigreg,tworoom,0,cem10,99.0,111.843,1497727
+tworoom_lewam_nosigreg_seed0,lewam_nosigreg,tworoom,0,cem30,100.0,324.569,1497727
+tworoom_lewam_nosigreg_seed0,lewam_nosigreg,tworoom,0,cem5,100.0,58.149,1497727
