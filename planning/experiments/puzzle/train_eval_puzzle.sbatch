@@ -29,6 +29,8 @@
 # Smoke test of the whole chain (10 epochs of 20 training batches, 10 tasks, 3 CEM iterations; run and
 # results under /scratch/$USER/puzzle/smoke-*, nothing in smwm-runs):
 #   SMOKE=1 sbatch --time=02:00:00 --export=ALL,SMOKE=1 train_eval_puzzle.sbatch <run_name> <seed> train ...
+# SMOKE_BATCH=<n> (smoke runs only) trains with a smaller batch, for a GPU slice with little memory
+# (gpu-a100-small: 9.5 GiB per slice, at most 2 CPUs and 8000 MB per CPU).
 # Adapted from experiments/pointmaze/train_eval_pointmaze.sbatch; the two differ in the task
 # constants, the data files and the eval launcher only.
 #SBATCH --job-name=smwm-puzzle
@@ -51,6 +53,7 @@ if [ "$SMOKE" = 1 ]; then
   # eval.py only accepts a run with trainer.max_epochs=10 and an epoch-9 checkpoint, so the smoke run
   # keeps the 10 epochs and shortens each one (10 x 20 batches).
   TRAIN_OVR=(trainer.max_epochs=10 +trainer.limit_train_batches=20 trainer.val_check_interval=20 trainer.limit_val_batches=2)
+  if [ -n "${SMOKE_BATCH:-}" ]; then TRAIN_OVR+=(loader.batch_size="$SMOKE_BATCH"); fi
 else
   R=/scratch/$USER/smwm-runs; EVAL_ROOT=/scratch/$USER/smwm-warmstart-eval; NUM_EVAL=100
   TRAIN_OVR=()
