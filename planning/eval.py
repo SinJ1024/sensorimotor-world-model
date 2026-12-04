@@ -201,6 +201,9 @@ def build_world(cfg, train_cfg=None):
     if env_name == "swm/OGBPuzzle-v0":
         # stable-worldmodel does not vendor OGBench's puzzle: puzzle_env.py registers the id
         import puzzle_env  # noqa: F401
+    elif env_name == "swm/OGBSceneEEF-v0":
+        # Scene with the end-effector success condition: scene_env.py registers the id
+        import scene_env  # noqa: F401
     num_envs = int(world_cfg.pop("num_envs", cfg["eval"]["num_eval"]))
     frame_skip = int(world_cfg.pop("frame_skip", 1))
     train_history_size = 1

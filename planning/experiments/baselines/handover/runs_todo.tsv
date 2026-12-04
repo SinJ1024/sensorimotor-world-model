@@ -5,12 +5,21 @@ tier	run	method	task	seed	eval_env	train_file	validation_file	planning_file	gpu_
 1	pointmaze_large_lewam_nosigreg_seed0	LeWAM w/o SIGReg	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	4.5	estimated
 1	reacher_mix_pldm_seed0	PLDM	Reacher-PD	0	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	7.5	estimated
 1	puzzle_pldm_seed0	PLDM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+1	scene_pldm_seed0	PLDM	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.4	estimated
 1	puzzle_inverse_lambda_1_seed0	SMWM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+1	scene_inverse_lambda_1_seed0	SMWM	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 1	puzzle_sigreg_seed0	LeWM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+1	scene_sigreg_seed0	LeWM	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 1	pointmaze_large_dinowm_seed0	DINO-WM	PointMaze-Large	0	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+1	scene_policy_mlp_c2k1_noact_delta_seed0	Ours (displacement)	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.6	estimated
+1	scene_policy_mlp_c2k1_noact_seed0	Ours (endpoint)	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.9	estimated
 1	puzzle_lewam_nosigreg_seed0	LeWAM w/o SIGReg	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+1	scene_lewam_nosigreg_seed0	LeWAM w/o SIGReg	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	10.1	estimated
 1	puzzle_dinowm_seed0	DINO-WM	Puzzle	0	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+1	scene_dinowm_seed0	DINO-WM	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	13.0	estimated
 1	reacher_mix_dinowm_seed0	DINO-WM	Reacher-PD	0	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
+1	scene_policy_mlp_c2k1_noact_delta_goalfinal_seed0	Ours (displacement + goal)	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	15.3	estimated
+1	scene_policy_mlp_c2k1_noact_goalfinal_seed0	Ours (endpoint + goal)	Scene	0	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	16.5	estimated
 2	tworoom_pldm_seed1	PLDM	TwoRoom	1	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
 2	tworoom_pldm_seed2	PLDM	TwoRoom	2	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
 2	pointmaze_large_pldm_seed1	PLDM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
@@ -33,24 +42,42 @@ tier	run	method	task	seed	eval_env	train_file	validation_file	planning_file	gpu_
 2	cube_pldm_seed2	PLDM	Cube	2	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
 2	puzzle_pldm_seed1	PLDM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
 2	puzzle_pldm_seed2	PLDM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+2	scene_pldm_seed1	PLDM	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.4	estimated
+2	scene_pldm_seed2	PLDM	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.4	estimated
 2	puzzle_inverse_lambda_1_seed1	SMWM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
 2	puzzle_inverse_lambda_1_seed2	SMWM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	scene_inverse_lambda_1_seed1	SMWM	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
+2	scene_inverse_lambda_1_seed2	SMWM	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 2	puzzle_sigreg_seed1	LeWM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
 2	puzzle_sigreg_seed2	LeWM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+2	scene_sigreg_seed1	LeWM	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
+2	scene_sigreg_seed2	LeWM	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 2	pointmaze_large_dinowm_seed1	DINO-WM	PointMaze-Large	1	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
 2	pointmaze_large_dinowm_seed2	DINO-WM	PointMaze-Large	2	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+2	scene_policy_mlp_c2k1_noact_delta_seed1	Ours (displacement)	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.6	estimated
+2	scene_policy_mlp_c2k1_noact_delta_seed2	Ours (displacement)	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.6	estimated
+2	scene_policy_mlp_c2k1_noact_seed1	Ours (endpoint)	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.9	estimated
+2	scene_policy_mlp_c2k1_noact_seed2	Ours (endpoint)	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.9	estimated
 2	puzzle_lewam_nosigreg_seed1	LeWAM w/o SIGReg	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
 2	puzzle_lewam_nosigreg_seed2	LeWAM w/o SIGReg	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+2	scene_lewam_nosigreg_seed1	LeWAM w/o SIGReg	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	10.1	estimated
+2	scene_lewam_nosigreg_seed2	LeWAM w/o SIGReg	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	10.1	estimated
 2	cube_dinowm_seed1	DINO-WM	Cube	1	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
 2	cube_dinowm_seed2	DINO-WM	Cube	2	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
 2	puzzle_dinowm_seed1	DINO-WM	Puzzle	1	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
 2	puzzle_dinowm_seed2	DINO-WM	Puzzle	2	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+2	scene_dinowm_seed1	DINO-WM	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	13.0	estimated
+2	scene_dinowm_seed2	DINO-WM	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	13.0	estimated
 2	reacher_mix_dinowm_seed1	DINO-WM	Reacher-PD	1	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
 2	reacher_mix_dinowm_seed2	DINO-WM	Reacher-PD	2	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
 2	reacher_dinowm_seed1	DINO-WM	Reacher-Random	1	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
 2	reacher_dinowm_seed2	DINO-WM	Reacher-Random	2	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
 2	pusht_dinowm_seed1	DINO-WM	Push-T	1	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
 2	pusht_dinowm_seed2	DINO-WM	Push-T	2	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
+2	scene_policy_mlp_c2k1_noact_delta_goalfinal_seed1	Ours (displacement + goal)	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	15.3	estimated
+2	scene_policy_mlp_c2k1_noact_delta_goalfinal_seed2	Ours (displacement + goal)	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	15.3	estimated
+2	scene_policy_mlp_c2k1_noact_goalfinal_seed1	Ours (endpoint + goal)	Scene	1	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	16.5	estimated
+2	scene_policy_mlp_c2k1_noact_goalfinal_seed2	Ours (endpoint + goal)	Scene	2	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	16.5	estimated
 3	tworoom_pldm_seed3	PLDM	TwoRoom	3	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
 3	tworoom_pldm_seed4	PLDM	TwoRoom	4	tworoom	tworoom_train.h5	tworoom_eval.h5	tworoom_eval.h5	2.62	measured
 3	pointmaze_large_pldm_seed3	PLDM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	3.5	estimated
@@ -73,21 +100,39 @@ tier	run	method	task	seed	eval_env	train_file	validation_file	planning_file	gpu_
 3	cube_pldm_seed4	PLDM	Cube	4	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	8.38	measured
 3	puzzle_pldm_seed3	PLDM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
 3	puzzle_pldm_seed4	PLDM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.4	estimated
+3	scene_pldm_seed3	PLDM	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.4	estimated
+3	scene_pldm_seed4	PLDM	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.4	estimated
 3	puzzle_inverse_lambda_1_seed3	SMWM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
 3	puzzle_inverse_lambda_1_seed4	SMWM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	scene_inverse_lambda_1_seed3	SMWM	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
+3	scene_inverse_lambda_1_seed4	SMWM	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 3	puzzle_sigreg_seed3	LeWM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
 3	puzzle_sigreg_seed4	LeWM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	8.8	estimated
+3	scene_sigreg_seed3	LeWM	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
+3	scene_sigreg_seed4	LeWM	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	8.8	estimated
 3	pointmaze_large_dinowm_seed3	DINO-WM	PointMaze-Large	3	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
 3	pointmaze_large_dinowm_seed4	DINO-WM	PointMaze-Large	4	ogbpointmaze	pointmaze_large_train.h5	pointmaze_large_eval.h5	pointmaze_large_eval.h5	9.0	estimated
+3	scene_policy_mlp_c2k1_noact_delta_seed3	Ours (displacement)	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.6	estimated
+3	scene_policy_mlp_c2k1_noact_delta_seed4	Ours (displacement)	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.6	estimated
+3	scene_policy_mlp_c2k1_noact_seed3	Ours (endpoint)	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.9	estimated
+3	scene_policy_mlp_c2k1_noact_seed4	Ours (endpoint)	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	9.9	estimated
 3	puzzle_lewam_nosigreg_seed3	LeWAM w/o SIGReg	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
 3	puzzle_lewam_nosigreg_seed4	LeWAM w/o SIGReg	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	10.1	estimated
+3	scene_lewam_nosigreg_seed3	LeWAM w/o SIGReg	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	10.1	estimated
+3	scene_lewam_nosigreg_seed4	LeWAM w/o SIGReg	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	10.1	estimated
 3	cube_dinowm_seed3	DINO-WM	Cube	3	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
 3	cube_dinowm_seed4	DINO-WM	Cube	4	ogbcube	cube_single_expert_train.h5	cube_single_expert_eval.h5	cube_single_expert_eval.h5	13.0	measured
 3	puzzle_dinowm_seed3	DINO-WM	Puzzle	3	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
 3	puzzle_dinowm_seed4	DINO-WM	Puzzle	4	ogbpuzzle	puzzle_expert_train.h5	puzzle_expert_eval.h5	puzzle_expert_eval.h5	13.0	estimated
+3	scene_dinowm_seed3	DINO-WM	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	13.0	estimated
+3	scene_dinowm_seed4	DINO-WM	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	13.0	estimated
 3	reacher_mix_dinowm_seed3	DINO-WM	Reacher-PD	3	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
 3	reacher_mix_dinowm_seed4	DINO-WM	Reacher-PD	4	reacher	reacher_mix_train.h5	reacher_mix_eval.h5	reacher_eval.h5	13.5	estimated
 3	reacher_dinowm_seed3	DINO-WM	Reacher-Random	3	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
 3	reacher_dinowm_seed4	DINO-WM	Reacher-Random	4	reacher	reacher_train.h5	reacher_eval.h5	reacher_eval.h5	13.7	measured
 3	pusht_dinowm_seed3	DINO-WM	Push-T	3	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
 3	pusht_dinowm_seed4	DINO-WM	Push-T	4	pusht	pusht_expert_train.h5	pusht_expert_eval.h5	pusht_expert_eval.h5	15.0	measured
+3	scene_policy_mlp_c2k1_noact_delta_goalfinal_seed3	Ours (displacement + goal)	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	15.3	estimated
+3	scene_policy_mlp_c2k1_noact_delta_goalfinal_seed4	Ours (displacement + goal)	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	15.3	estimated
+3	scene_policy_mlp_c2k1_noact_goalfinal_seed3	Ours (endpoint + goal)	Scene	3	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	16.5	estimated
+3	scene_policy_mlp_c2k1_noact_goalfinal_seed4	Ours (endpoint + goal)	Scene	4	ogbscene	scene_single_expert_train.h5	scene_single_expert_eval.h5	scene_single_expert_eval.h5	16.5	estimated

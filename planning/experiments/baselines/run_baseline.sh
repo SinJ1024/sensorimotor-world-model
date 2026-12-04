@@ -1,12 +1,17 @@
 #!/bin/bash
-# One baseline run on any machine with one GPU: train the run <run> (its config is
-# experiments/baselines/configs/<run>.yaml), then the paper's planning evaluation (plain CEM at 30,
-# 10 and 5 iterations; 100 held-out tasks, goal 25 steps ahead, budget 50). No scheduler is assumed:
+# One run on any machine with one GPU: train the run <run> (its config is
+# experiments/baselines/configs/<run>.yaml), then the paper's planning evaluation (100 held-out tasks,
+# goal 25 steps ahead, budget 50): plain CEM at 30, 10 and 5 iterations for a baseline, 15 evaluations
+# for a run of our model (see below). No scheduler is assumed:
 # call it from your own job script. It is the logic of train_eval_delftblue.sbatch / train_eval_daic.sbatch
 # without anything that belongs to those two clusters.
 #
 # Usage: run_baseline.sh <run> [label:overrides ...]
 #   default evals: "cem30:solver.n_steps=30" "cem10:solver.n_steps=10" "cem5:solver.n_steps=5"
+#   runs of our model (method policy, policy_goal, policy_delta, policy_delta_goal in runs.tsv): 15
+#   evals, the labels of our runs on the other tasks: plain CEM (cem<n>) and CEM whose initial mean is
+#   the policy head's proposal (mean<n>, warmstart.mode=mean) at 30, 10, 5, 20, 3, 2 and 1 iterations,
+#   and the head alone (policy, warmstart.mode=policy)
 # Environment variables:
 #   DATA        folder with the data files (handover/runs_todo.tsv names the three files of a run)  (required)
 #   OUT         output root: $OUT/runs/<run>, $OUT/evals/<env>/<run>/job_<id>/<label>     (required)
@@ -28,7 +33,6 @@
 set -euo pipefail
 RUN=${1:?usage: run_baseline.sh <run> [label:overrides ...]}; shift
 LABELS=("$@")
-[ ${#LABELS[@]} -gt 0 ] || LABELS=("cem30:solver.n_steps=30" "cem10:solver.n_steps=10" "cem5:solver.n_steps=5")
 CODE=${CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
 : "${DATA:?set DATA}" "${OUT:?set OUT}" "${TRAIN_PY:?set TRAIN_PY}" "${EVAL_PY:?set EVAL_PY}"
 CFG_DIR=$CODE/experiments/baselines/configs
@@ -37,7 +41,16 @@ JOB_ID=${JOB_ID:-${SLURM_JOB_ID:-$(date +%Y%m%d-%H%M%S)}}
 [ -f "$CFG_DIR/$RUN.yaml" ] || { echo "missing config $CFG_DIR/$RUN.yaml" >&2; exit 2; }
 ROW=$(awk -F'\t' -v r="$RUN" '$1 == r' "$CFG_DIR/runs.tsv")
 [ -n "$ROW" ] || { echo "$RUN is not in $CFG_DIR/runs.tsv" >&2; exit 2; }
-ENV_SLUG=$(cut -f4 <<< "$ROW"); TSEED=$(cut -f5 <<< "$ROW"); F=$(cut -f6 <<< "$ROW")
+METHOD=$(cut -f2 <<< "$ROW"); ENV_SLUG=$(cut -f4 <<< "$ROW"); TSEED=$(cut -f5 <<< "$ROW"); F=$(cut -f6 <<< "$ROW")
+if [ ${#LABELS[@]} -eq 0 ]; then
+  case "$METHOD" in
+    policy|policy_*)  # our model: the three reported budgets first
+      for n in 30 10 5; do LABELS+=("cem$n:solver.n_steps=$n" "mean$n:solver.n_steps=$n warmstart.mode=mean"); done
+      LABELS+=("policy:warmstart.mode=policy")
+      for n in 20 3 2 1; do LABELS+=("cem$n:solver.n_steps=$n" "mean$n:solver.n_steps=$n warmstart.mode=mean"); done ;;
+    *) LABELS=("cem30:solver.n_steps=30" "cem10:solver.n_steps=10" "cem5:solver.n_steps=5") ;;
+  esac
+fi
 # task seed and base of the CEM seed per evaluation environment (the paper's values; CEM seed = base + training seed)
 case "$ENV_SLUG" in
   tworoom) TASK_SEED=42025; SEED_BASE=52025 ;;

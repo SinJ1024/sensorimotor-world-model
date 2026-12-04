@@ -67,11 +67,17 @@ The Scene env code is identical in
 stable-worldmodel 0.0.6 and in the version that collected the data. Eval config
 `config/eval/env/ogbscene.yaml`: Cube's protocol (goal 25 steps ahead, budget 50, 100 held-out tasks),
 start = qpos / qvel + button states, goal = cube pose, button states, drawer and window positions 25
-steps later; success = every object at its target. Task seed 46025, CEM seed 56025 + training seed.
-All five methods run there: SMWM (`scene_inverse_lambda_1`), LeWM (`scene_sigreg`), ours
-(`scene_policy_mlp_c2k1_noact_goalfinal`, also evaluated with warm-start), PLDM, DINO-WM; each config is
-the paper's Cube config of that method with the dataset swapped (`make_configs.py --datasets scene
---methods inverse sigreg policy_goal pldm dinowm`). The regularizer weight stays Cube's (1), not tuned.
+steps later; success = every object at its target and, since 2026-12-04, the end effector within 4 cm
+of its position in the goal row (LeWAM's rule, `planning/scene_env.py`; with the objects alone 44 of the
+100 tasks are solved at the start). Task seed 46025, CEM seed 56025 + training seed.
+All methods run there: SMWM (`scene_inverse_lambda_1`), LeWM (`scene_sigreg`), PLDM, DINO-WM, LeWAM
+without SIGReg, and ours with the four head inputs of the paper's ablation
+(`scene_policy_mlp_c2k1_noact_goalfinal` = the paper's model, `scene_policy_mlp_c2k1_noact`,
+`..._delta`, `..._delta_goalfinal`; 15 evals each with `run_baseline.sh`, including warm-start and the
+head alone). Since 2026-12-04 our Scene runs are on the collaborator's account too. Each config is the
+paper's Cube config of that method with the dataset swapped (`make_configs.py --datasets scene
+--methods inverse sigreg policy_goal pldm dinowm`; our other three head inputs from
+`experiments/scene/make_configs.py`). The regularizer weight stays Cube's (1), not tuned.
 Reference point: LeWAM (arXiv 2610.12818, Figure 6: start sampled from an offline trajectory, goal 25
 steps ahead, 50 actions, 3 seeds x 50 episodes; data collected the same way, 10,024 episodes x 200 steps)
 reports on Scene LeWM + CEM 50.2, DINO-WM 48.7, LeWM + IDM 60.7 and LeWAM 97.3, under its own training

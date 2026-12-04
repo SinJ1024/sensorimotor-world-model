@@ -1,21 +1,26 @@
 # @package _global_
 #
-# OGBench Scene planning-eval config (stable-worldmodel 0.0.6 swm/OGBScene-v0; data from
+# OGBench Scene planning-eval config (stable-worldmodel 0.0.6's Scene env; data from
 # stable-worldmodel's scripts/data/collect_scene.py, Hugging Face galilai-group/ogb_scene_single,
 # converted by planning/scripts/convert_scene_lance.py). Same protocol as Cube: start = the arm, cube,
 # drawer and window state (qpos, qvel) plus the two button states of a held-out frame; goal = the
-# state of every object 25 steps later. Success (task mode, checked every step): the cube within
-# 4 cm of its target, both buttons in their target state, drawer and window within 4 cm.
+# state of every object 25 steps later.
+# Success (task mode, checked after every step): the cube within 4 cm of its target, both buttons in
+# their target state, drawer and window within 4 cm, AND the end effector within eef_threshold (4 cm)
+# of its position in the goal frame. The last condition is LeWAM's protocol (planning/scene_env.py
+# registers swm/OGBSceneEEF-v0 for it); without it 44 of the 100 tasks are solved before they start.
+# world.eef_threshold=.inf gives the objects-only rule of swm/OGBScene-v0.
 # The env kwargs are those of collect_scene.py, except terminate_at_goal and the task mode.
 
 world:
-  env_name: swm/OGBScene-v0
+  env_name: swm/OGBSceneEEF-v0
   ob_type: states
   multiview: false
   width: 224
   height: 224
   visualize_info: false
   terminate_at_goal: true
+  eef_threshold: 0.04
 
 eval:
   dataset_name: scene_single_expert_eval
@@ -61,6 +66,10 @@ eval:
       args:
         target_pos:
           value: goal_privileged_window_pos
+    - method: set_goal_effector
+      args:
+        goal_effector:
+          value: goal_proprio_effector_pos
 
 dataset:
   keys_to_cache:
