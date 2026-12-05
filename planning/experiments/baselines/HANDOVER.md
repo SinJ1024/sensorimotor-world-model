@@ -311,8 +311,9 @@ export TRAIN_PY=/path/to/train-env/bin/python EVAL_PY=/path/to/eval-env/bin/pyth
 bash planning/experiments/baselines/run_baseline.sh pusht_pldm_seed0
 ```
 
-Optional: `NUM_WORKERS` (default 8), `STAGE` (a node-local folder; the run's data files are copied
-there for training, which matters on a slow shared file system), `JOB_ID`, and `TRAIN_OVERRIDES` for a
+Optional: `NUM_WORKERS` (default 8), `STAGE` (a node-local folder; the run's two data files are copied
+into a folder of this attempt inside it for training and removed after training, which matters on a
+slow shared file system; several runs may share one `STAGE`), `JOB_ID`, and `TRAIN_OVERRIDES` for a
 short test of the whole chain (section 4). It writes
 
 - `$OUT/runs/<run>/`: `config.yaml`, `checkpoints/last.ckpt`, `final_embeddings.pt`,
@@ -403,7 +404,7 @@ OUT=/path/to/test-output TRAIN_OVERRIDES="+trainer.limit_train_batches=20 traine
   "policy:warmstart.mode=policy eval.num_eval=10"
 ```
 
-With `STAGE`, a Scene run copies 142 GB to the node's local disk.
+With `STAGE`, a Scene run copies 142 GB to the node's local disk (each run its own copy).
 
 ## 5. Hardware
 
@@ -435,5 +436,7 @@ we may need more evaluations of these models later. A table of all success rates
 ```bash
 python3 planning/experiments/baselines/collect_baselines.py --evals $OUT/evals > baseline_evals.csv
 ```
+
+It prints the number of results on stderr, and names any result folder it left out there.
 
 Please note the GPU type of every job: planning times are compared across methods.

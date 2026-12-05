@@ -63,13 +63,19 @@ while IFS=$'\t' read -r run method dataset env seed train_file; do
   [[ "$run" =~ $ONLY ]] || continue
   name="bl-$run"
   if grep -qx "$name" <<< "$QUEUED"; then echo "skip $run: queued or running"; continue; fi
-  # Every eval of the run: plain CEM at 30 / 10 / 5 iterations (the job's default); with a policy head
-  # (policy_goal) also the warm-start from its proposal at the same budgets (the paper's main table).
-  all=("cem30:solver.n_steps=30" "cem10:solver.n_steps=10" "cem5:solver.n_steps=5")
-  if [ "$method" = policy_goal ]; then
-    all+=("mean30:solver.n_steps=30 warmstart.mode=mean" "mean10:solver.n_steps=10 warmstart.mode=mean"
-          "mean5:solver.n_steps=5 warmstart.mode=mean")
-  fi
+  # Every eval of the run, the default labels of run_baseline.sh (keep the two lists the same; the job
+  # itself defaults to the first three): plain CEM at 30 / 10 / 5 iterations for a baseline; for a run
+  # of our model (policy, policy_goal, policy_delta, policy_delta_goal) 15 evals: plain CEM (cem<n>)
+  # and CEM started from the head's proposal (mean<n>) at 30, 10, 5, 20, 3, 2 and 1 iterations, and
+  # the head alone (policy).
+  case "$method" in
+    policy|policy_*)
+      all=()
+      for k in 30 10 5; do all+=("cem$k:solver.n_steps=$k" "mean$k:solver.n_steps=$k warmstart.mode=mean"); done
+      all+=("policy:warmstart.mode=policy")
+      for k in 20 3 2 1; do all+=("cem$k:solver.n_steps=$k" "mean$k:solver.n_steps=$k warmstart.mode=mean"); done ;;
+    *) all=("cem30:solver.n_steps=30" "cem10:solver.n_steps=10" "cem5:solver.n_steps=5") ;;
+  esac
   # A run is evaluated only when each of them has a result in one of its jobs. cem30 alone says
   # nothing: it runs first, and a job that is cut off or fails later leaves the other evals missing.
   # Such a run is submitted again with the missing evals only.

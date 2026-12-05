@@ -19,7 +19,9 @@
 #   EVAL_PY     python of the evaluation environment                                     (required)
 #   CODE        the repository's planning/ directory (default: the one this script is in)
 #   NUM_WORKERS data-loader workers (default 8)
-#   STAGE       optional node-local folder: the run's two data files are copied there for training
+#   STAGE       optional node-local folder: the run's two data files are copied for training into a
+#               folder of this attempt inside it (smwm-data-<run>-<JOB_ID>-<pid>), removed after training
+#               and on exit, so several runs can share one STAGE
 #   TRAIN_OVERRIDES  extra overrides of the training config, only for a short test of the chain, e.g.
 #               "+trainer.limit_train_batches=20 trainer.val_check_interval=20 trainer.limit_val_batches=2"
 #               (keep the 10 epochs: eval.py refuses any other checkpoint); use a separate OUT for it
@@ -79,12 +81,14 @@ if [ ! -s "$RUNS/$RUN/final_embeddings.pt" ]; then
   elif [ -e "$RUNS/$RUN" ]; then
     echo "$RUNS/$RUN exists without a checkpoint; move it away first" >&2; exit 3
   fi
-  TRAIN_DATA=$DATA
+  TRAIN_DATA=$DATA; STAGE_DIR=""
   if [ -n "${STAGE:-}" ]; then
-    mkdir -p "$STAGE"; T0=$(date +%s)
-    cp "$DATA/$F.h5" "$DATA/${F%_train}_eval.h5" "$STAGE/"
-    echo "staged the data in $(( $(date +%s) - T0 )) s"; TRAIN_DATA=$STAGE
-    trap 'rm -f "$STAGE/$F.h5" "$STAGE/${F%_train}_eval.h5"' EXIT
+    # a folder of this attempt only: two runs on one node never overwrite or delete each other's copy
+    STAGE_DIR=$STAGE/smwm-data-$RUN-$JOB_ID-$$
+    mkdir -p "$STAGE_DIR"; trap 'rm -rf "$STAGE_DIR"' EXIT
+    T0=$(date +%s)
+    cp "$DATA/$F.h5" "$DATA/${F%_train}_eval.h5" "$STAGE_DIR/"
+    echo "staged the data in $STAGE_DIR in $(( $(date +%s) - T0 )) s"; TRAIN_DATA=$STAGE_DIR
   fi
   echo "=== train $(date '+%F %T')"
   ( cd "$CODE" && REPO_ROOT="$CODE" RUNS_ROOT="$RUNS" EXTERNAL_DATA_ROOT="$TRAIN_DATA" \
@@ -92,6 +96,8 @@ if [ ! -s "$RUNS/$RUN/final_embeddings.pt" ]; then
       num_workers="${NUM_WORKERS:-8}" ${EXTRA[@]+"${EXTRA[@]}"} ${TRAIN_OVERRIDES:-} )
   [ -s "$RUNS/$RUN/checkpoints/last.ckpt" ] || { echo "training produced no checkpoint" >&2; exit 4; }
   [ -s "$RUNS/$RUN/final_embeddings.pt" ] || { echo "training did not finish (no final_embeddings.pt)" >&2; exit 5; }
+  # the evaluations read $DATA: free the node's disk now
+  if [ -n "$STAGE_DIR" ]; then rm -rf "$STAGE_DIR"; fi
 fi
 
 CEM_SEED=$((SEED_BASE + TSEED))

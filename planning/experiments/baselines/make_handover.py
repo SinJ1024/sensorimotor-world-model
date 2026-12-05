@@ -2,7 +2,9 @@
 """Write the list of runs that are still to be done on the collaborator's side (handover/runs_todo.tsv).
 
 Plan: every baseline on every task with five seeds (0-4), minus the runs that already have all three
-evaluations (plain CEM at 30, 10 and 5 iterations) in the result files of this folder.
+evaluations (plain CEM at 30, 10 and 5 iterations) in the result files of this folder
+(baseline_evals*.csv, written by collect_baselines.py; of several evaluations of one run and label the
+first job's is used, see read_results).
   PLDM, DINO-WM                     the paper's five datasets + PointMaze-Large + Puzzle + Scene
   LeWAM without SIGReg, SMWM, LeWM  PointMaze-Large + Puzzle + Scene only (their runs on the paper's
                                     five datasets exist: LeWAM here, SMWM / LeWM in the paper)
@@ -74,16 +76,50 @@ def planning_file(env_slug):
     return re.search(r"^  dataset_name: (\S+)$", text, re.M).group(1) + ".h5"
 
 
+def job_order(job):
+    """Slurm job ids in numeric order; other attempt labels (run_baseline.sh's date and time) after them."""
+    return (0, int(job), "") if job.isdigit() else (1, 0, job)
+
+
+def read_results(paths):
+    """run -> {label: success rate} from collect_baselines.py's CSV files.
+
+    One (run, label) can have several evaluations: the same job collected into two files, or a
+    repeated evaluation. As in the paper's tables (make_results_tables.py: "among several evals of one
+    source the first job"), the first job's result is used; results of later jobs that differ from
+    it are named on stderr. A row without a success rate counts as no result.
+    """
+    evals = defaultdict(dict)  # (run, label) -> {job: (success, file)}
+    for path in paths:
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                if row["success_rate"] in ("", "None"):
+                    print(f"make_handover: {path.name}: {row['run']} {row['label']} job {row['job']} has no "
+                          f"success rate; counted as not evaluated", file=sys.stderr)
+                    continue
+                key, value = (row["run"], row["label"]), float(row["success_rate"])
+                seen = evals[key].setdefault(row["job"], (value, path.name))
+                if seen[0] != value:
+                    print(f"make_handover: {row['run']} {row['label']} job {row['job']}: {seen[1]} gives {seen[0]:g}, "
+                          f"{path.name} gives {value:g}; {seen[1]} is used", file=sys.stderr)
+    results = defaultdict(dict)
+    for (run, label), by_job in sorted(evals.items()):
+        jobs = sorted(by_job, key=job_order)
+        first, (success, _) = jobs[0], by_job[jobs[0]]
+        results[run][label] = success
+        for job in jobs[1:]:
+            if by_job[job][0] != success:
+                print(f"make_handover: {run} {label}: job {job} ({by_job[job][1]}) gives {by_job[job][0]:g}, "
+                      f"job {first} gives {success:g}; the first job's result is used", file=sys.stderr)
+    return results
+
+
 def main():
     runs = {}
     with open(HERE / "configs" / "runs.tsv") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             runs[(row["method"], row["dataset"], int(row["seed"]))] = row
-    results = defaultdict(dict)  # run -> {label: success}
-    for path in sorted(HERE.glob("baseline_evals*.csv")):
-        with open(path) as f:
-            for row in csv.DictReader(f):
-                results[row["run"]][row["label"]] = float(row["success_rate"])
+    results = read_results(sorted(HERE.glob("baseline_evals*.csv")))
 
     rows, done = [], []
     for method, datasets in PLAN.items():

@@ -25,15 +25,21 @@ DINO-WM's cost is the MSE between the predicted and the goal patch features of t
   `configs/runs.tsv`; checks that each config differs from its template only in the method and seed
   fields (LeWAM: also the data keys, it reads frames and actions only).
 - `test_lewam_port.py`: CPU checks of the LeWAM port on a dataset file (see the LeWAM section).
-- `train_eval_daic.sbatch`: one run on DAIC (train, then CEM at 30 / 10 / 5 iterations).
-- `submit_baselines.sh`: freezes the code into `$B/code/<timestamp>` and submits `runs.tsv`.
+- `train_eval_daic.sbatch`: one run on DAIC (train, then the evaluations it is given; by default CEM
+  at 30 / 10 / 5 iterations).
+- `submit_baselines.sh`: freezes the code into `$B/code/<timestamp>` and submits `runs.tsv`, each run
+  with the evaluation labels of `run_baseline.sh` that have no result yet.
 - `smoke_daic.sbatch`: 200-step throughput test and a 10-task end-to-end check on TwoRoom.
-- `collect_baselines.py`: success rates and planning times as CSV.
+- `collect_baselines.py`: success rates and planning times of the runs in `runs.tsv` as CSV (method,
+  dataset and seed as in `runs.tsv`); run folders not in `runs.tsv` and unreadable results are named on
+  stderr, an empty or wrong `--evals` folder exits with an error.
 - `run_baseline.sh`: the job without anything of our two clusters (train one run, then the three CEM
-  evaluations); for running the baselines elsewhere.
+  evaluations of a baseline or the 15 evaluations of our model); for running the baselines elsewhere.
+  With `STAGE`, each attempt copies the data into a folder of its own and removes it after training.
 - `HANDOVER.md`, `make_handover.py`, `handover/`: what a second person needs to run the remaining
   baselines (run list with tiers and GPU hours, package lists of both environments, data fingerprints);
-  `data_fingerprint.py` prints the fingerprint of a data file.
+  `data_fingerprint.py` prints the fingerprint of a data file. Of several evaluations of one run and
+  label, `make_handover.py` uses the first job's (as the paper's tables do) and names differing ones on stderr.
 
 `configs/runs.tsv` does not list LeWAM with SIGReg (the five seed-0 configs `*_lewam_seed0.yaml` of the
 control that was cancelled on 2026-11-30 are kept as files only), so `submit_baselines.sh` cannot start it.
