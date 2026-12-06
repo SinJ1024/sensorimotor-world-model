@@ -191,6 +191,17 @@ def fit_processors(dataset, keys_to_cache):
     return process
 
 
+def fit_train_action_scaler(train_cfg):
+    """The action scaler fitted on the run's training file: the units the model was trained in.
+
+    train.py standardizes every non-pixel column with the training set's mean and std
+    (utils.get_column_normalizer). fit_processors fits the scaler on the planning file instead, whose action
+    std differs from the training file's by up to 4 % (Reacher-PD: reacher_eval vs reacher_mix_train).
+    """
+    train_set = swm.data.HDF5Dataset(train_cfg.data.dataset.name, keys_to_cache=["action"])
+    return fit_processors(train_set, ["action"])["action"]
+
+
 def configured_num_envs(cfg):
     return int(cfg.get("world", {}).get("num_envs", cfg["eval"]["num_eval"]))
 
@@ -302,6 +313,12 @@ def evaluate_run(run, cfg, out_dir: Path, dataset, episodes, start_steps):
         "seed": cfg["seed"],
         "task_seed": cfg["eval"].get("task_seed", cfg["seed"]),
     }
+    # eval.diagnostics (optional, not the paper protocol): per-task successes (episodes.json) and, for CEM, a
+    # trace of every iteration (cem_trace.npz) next to metrics.json
+    diagnostics = bool(cfg["eval"].get("diagnostics", False))
+    if diagnostics:
+        run_result["diagnostics"] = True
+    solver = None
     if policy_name == "random":
         print(f"\n=== Evaluating {run['name']} with random policy ===")
         world = build_world(cfg)
@@ -325,21 +342,53 @@ def evaluate_run(run, cfg, out_dir: Path, dataset, episodes, start_steps):
                   f"(trained with {train_cfg.wm.get('history_size', 1)})")
         world = build_world(cfg, train_cfg=train_cfg)
         process = fit_processors(dataset, cfg["dataset"]["keys_to_cache"])
+        # eval.action_stats: "eval" (default, the paper protocol) standardizes the action with the planning
+        # file's statistics; "train" (optional) with the run's training file's, as in training
+        action_stats = str(cfg["eval"].get("action_stats", "eval"))
+        if action_stats == "train":
+            process["action"] = fit_train_action_scaler(train_cfg)
+        elif action_stats != "eval":
+            raise ValueError(f"eval.action_stats must be 'eval' or 'train', got {action_stats!r}")
+        run_result["action_stats"] = action_stats
+        if "action" in process:
+            print(f"[{run['name']}] action scaler from the {action_stats} statistics: "
+                  f"mean {np.round(process['action'].mean_, 4).tolist()}, "
+                  f"std {np.round(process['action'].scale_, 4).tolist()}")
         transform = {
             "pixels": img_transform(cfg["eval"]["img_size"]),
             "goal": img_transform(cfg["eval"]["img_size"]),
         }
-        if warm_mode:
-            # Optional (not the paper protocol): warm-start CEM with the policy head.
-            from policy_cem import PolicyWarmStartCEM, build_policy_model, train_action_stats
-            embed_dim = train_cfg.wm.get("embed_dim", model.encoder.config.hidden_size)
-            head = build_policy_model(train_cfg, policy_state, embed_dim)
+        warm = cfg.get("warmstart") or {}
+        if (warm.get("policy_samples") or warm.get("policy_anchor")) and not warm_mode:
+            raise ValueError("warmstart.policy_samples / policy_anchor need warmstart.mode (mean or inject)")
+        if warm_mode or diagnostics:
+            # Optional (not the paper protocol): warm-start CEM with the policy head; let the head's actions enter
+            # every CEM iteration (warmstart.policy_samples, warmstart.policy_anchor); record every CEM iteration
+            # (eval.diagnostics, plain CEM too: mode "cem").
+            from policy_cem import PolicyWarmStartCEM, action_block_reference, build_policy_model, train_action_stats
+            head = None
+            if warm_mode or float(train_cfg.loss.get("policy", {}).get("weight", 0.0)) > 0.0:
+                embed_dim = train_cfg.wm.get("embed_dim", model.encoder.config.hidden_size)
+                head = build_policy_model(train_cfg, policy_state, embed_dim)
+            train_stats = train_action_stats(train_cfg)
+            reference = None
+            if diagnostics:
+                reference = action_block_reference(train_cfg, train_stats, int(cfg["plan_config"]["action_block"]))
             solver = PolicyWarmStartCEM(
-                model=model, policy_head=head, train_stats=train_action_stats(train_cfg),
-                eval_scaler=process["action"], mode=warm_mode, seed=cfg["seed"], **cfg["solver"],
+                model=model, policy_head=head, train_stats=train_stats, eval_scaler=process["action"],
+                mode=warm_mode or "cem", policy_samples=warm.get("policy_samples"),
+                policy_anchor=warm.get("policy_anchor", 0.0), reference=reference, seed=cfg["seed"],
+                **cfg["solver"],
             )
-            run_result["warmstart"] = warm_mode
-            print(f"[{run['name']}] policy warm-start: mode={warm_mode}, CEM n_steps={cfg['solver']['n_steps']}")
+            if warm_mode:
+                run_result["warmstart"] = warm_mode
+                print(f"[{run['name']}] policy warm-start: mode={warm_mode}, CEM n_steps={cfg['solver']['n_steps']}"
+                      + (f", policy_samples={solver.policy_samples}" if solver.policy_samples else "")
+                      + (f", policy_anchor={solver.policy_anchor}" if solver.policy_anchor else ""))
+            if solver.policy_samples:
+                run_result["policy_samples"] = solver.policy_samples
+            if solver.policy_anchor:
+                run_result["policy_anchor"] = solver.policy_anchor
         else:
             solver = swm.solver.CEMSolver(model=model, seed=cfg["seed"], **cfg["solver"])
         plan_cfg = swm.PlanConfig(**cfg["plan_config"])
@@ -370,6 +419,19 @@ def evaluate_run(run, cfg, out_dir: Path, dataset, episodes, start_steps):
         )
     success_rate = float(metrics["success_rate"])
     print(f"[{run['name']}] success_rate: {success_rate}")
+    if diagnostics:
+        # task i of episodes / start_steps ran in env i; the trace has one entry per planning call and env
+        success = np.asarray(metrics["episode_successes"], dtype=bool)
+        (out_dir / "episodes.json").write_text(json.dumps({
+            "episode_idx": [int(e) for e in episodes], "start_step": [int(s) for s in start_steps],
+            "success": success.astype(int).tolist(),
+        }))
+        trace_log = getattr(solver, "trace_log", None)
+        if trace_log:
+            np.savez_compressed(out_dir / "cem_trace.npz",
+                                **{k: np.stack([t[k] for t in trace_log]) for k in trace_log[0]})
+        print(f"[{run['name']}] diagnostics: episodes.json ({int(success.sum())} of {len(success)} tasks solved)"
+              + (f", cem_trace.npz ({len(trace_log)} planning calls)" if trace_log else ""))
     # Figure 5 reports environment success rate only.  Keep auxiliary values
     # returned by stable-worldmodel out of the persisted evaluation result.
     run_result["metrics"] = {"success_rate": success_rate}
