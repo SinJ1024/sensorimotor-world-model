@@ -1,5 +1,11 @@
 # PLDM, DINO-WM and LeWAM baselines in the h1 (SMWM) setting
 
+**Status since 2026-12-06:** the project's baselines are LeWM, SMWM and LeWAM without SIGReg only.
+PLDM and DINO-WM are no longer run and do not go into the tables. Their ports, their configs and
+their eight seed-0 results (TwoRoom, Push-T, Cube, Reacher-Random; `baseline_evals_20261128.csv`)
+stay here as a record. `configs/runs.tsv` still lists their runs, so `submit_baselines.sh` needs
+`--only` to leave them out; `make_handover.py` no longer plans them.
+
 External baselines trained with the same data, training parameters and planning evaluation as
 the paper's SMWM / LeWM / policy runs (h1: history 1, batch 256, AdamW lr 1e-4, weight decay 1e-3,
 1 % warm-up + cosine, 10 epochs, bf16, 224 px, frameskip 5, one-step clips).
@@ -76,14 +82,15 @@ start = qpos / qvel + button states, goal = cube pose, button states, drawer and
 steps later; success = every object at its target and, since 2026-12-04, the end effector within 4 cm
 of its position in the goal row (LeWAM's rule, `planning/scene_env.py`; with the objects alone 44 of the
 100 tasks are solved at the start). Task seed 46025, CEM seed 56025 + training seed.
-All methods run there: SMWM (`scene_inverse_lambda_1`), LeWM (`scene_sigreg`), PLDM, DINO-WM, LeWAM
-without SIGReg, and ours with the four head inputs of the paper's ablation
+The runs planned there: SMWM (`scene_inverse_lambda_1`), LeWM (`scene_sigreg`), LeWAM without
+SIGReg, and ours with the four head inputs of the paper's ablation
 (`scene_policy_mlp_c2k1_noact_goalfinal` = the paper's model, `scene_policy_mlp_c2k1_noact`,
 `..._delta`, `..._delta_goalfinal`; 15 evals each with `run_baseline.sh`, including warm-start and the
 head alone). Since 2026-12-04 our Scene runs are on the collaborator's account too. Each config is the
 paper's Cube config of that method with the dataset swapped (`make_configs.py --datasets scene
 --methods inverse sigreg policy_goal pldm dinowm`; our other three head inputs from
-`experiments/scene/make_configs.py`). The regularizer weight stays Cube's (1), not tuned.
+`experiments/scene/make_configs.py`). PLDM and DINO-WM configs for Scene exist too and are no longer
+run. The regularizer weight stays Cube's (1), not tuned.
 Reference point: LeWAM (arXiv 2610.12818, Figure 6: start sampled from an offline trajectory, goal 25
 steps ahead, 50 actions, 3 seeds x 50 episodes; data collected the same way, 10,024 episodes x 200 steps)
 reports on Scene LeWM + CEM 50.2, DINO-WM 48.7, LeWM + IDM 60.7 and LeWAM 97.3, under its own training

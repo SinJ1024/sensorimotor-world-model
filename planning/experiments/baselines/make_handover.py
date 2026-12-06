@@ -1,31 +1,34 @@
 #!/usr/bin/env python3
 """Write the list of runs that are still to be done on the collaborator's side (handover/runs_todo.tsv).
 
-Plan: every baseline on every task with five seeds (0-4), minus the runs that already have all three
-evaluations (plain CEM at 30, 10 and 5 iterations) in the result files of this folder
-(baseline_evals*.csv, written by collect_baselines.py; of several evaluations of one run and label the
-first job's is used, see read_results).
-  PLDM, DINO-WM                     the paper's five datasets + PointMaze-Large + Puzzle + Scene
-  LeWAM without SIGReg, SMWM, LeWM  PointMaze-Large + Puzzle + Scene only (their runs on the paper's
-                                    five datasets exist: LeWAM here, SMWM / LeWM in the paper)
+Plan (since 2026-12-06): the project's three baselines on the three tasks where they have no result,
+and our model on Scene, with five seeds (0-4), minus the runs that already have all their evaluations
+in the result files of this folder (baseline_evals*.csv, written by collect_baselines.py; of several
+evaluations of one run and label the first job's is used, see read_results).
+  LeWAM without SIGReg, SMWM, LeWM  PointMaze-Large + Puzzle + Scene (their runs on the paper's five
+                                    datasets exist: LeWAM here, SMWM / LeWM in the paper); done =
+                                    plain CEM at 30, 10 and 5 iterations
   our model, four head inputs       Scene only (methods policy_goal = the paper's model, policy,
                                     policy_delta, policy_delta_goal; configs from
                                     experiments/scene/make_configs.py). Our runs on every other task are
                                     done on our side. A run of ours counts as done only with all 15
                                     evaluations of run_baseline.sh (plain and warm-started CEM at seven
                                     budgets, the head alone)
+PLDM and DINO-WM were part of the plan up to tag baselines-v2 (on all eight tasks) and are no longer
+run: the project compares against the three baselines above only. Their configs stay in configs/ and
+their eight seed-0 results in baseline_evals_20261128.csv, as a record.
 OGBench Scene was added on 2026-12-04 with LeWAM's end-effector success rule
-(config/eval/env/ogbscene.yaml, planning/scene_env.py); its hours are Cube's measured ones (same arm,
-action and data size), so they are marked "estimated". LeWAM with SIGReg is not part of the plan.
+(config/eval/env/ogbscene.yaml, planning/scene_env.py). LeWAM with SIGReg is not part of the plan.
 
 Tiers, in the order to run them:
   1  seed 0 of every (method, task) that has no result yet
   2  seeds 1-2: three seeds everywhere
   3  seeds 3-4: five seeds everywhere
-Hours are GPU hours of one run, training plus its evaluations: measured job durations where a
-run of that method and dataset exists (PLDM / DINO-WM on DAIC's A40, LeWAM on DelftBlue's A100),
-otherwise scaled from the number of training clips or taken from Cube (marked "estimated"). Our runs on
-Scene: the DelftBlue A100 durations of the same head input on Cube, training plus the 15 evaluations.
+Hours are GPU hours of one run, training plus its evaluations. No run of the plan has been done, so
+all of them are estimates (marked "estimated"): PointMaze-Large and Puzzle are scaled from the number of
+training clips, Scene's are Cube's measured ones of the same method (same arm, action and data size).
+Our runs on Scene: the DelftBlue A100 durations of the same head input on Cube, training plus the 15
+evaluations.
 
 Usage: python3 make_handover.py            # writes handover/runs_todo.tsv, prints the summary
 """
@@ -40,30 +43,22 @@ LABELS = ("cem30", "cem10", "cem5")
 # our model: run_baseline.sh's default labels for the policy methods
 OURS = ("policy_goal", "policy", "policy_delta", "policy_delta_goal")
 POLICY_LABELS = tuple(f"{k}{n}" for n in (30, 10, 5, 20, 3, 2, 1) for k in ("cem", "mean")) + ("policy",)
-PAPER_SETS = ("tworoom", "pusht", "cube", "reacher", "reacher_mix")
 NEW_SETS = ("pointmaze_large", "puzzle", "scene")
-PLAN = {"pldm": PAPER_SETS + NEW_SETS, "dinowm": PAPER_SETS + NEW_SETS,
-        "lewam_nosigreg": NEW_SETS, "inverse": NEW_SETS, "sigreg": NEW_SETS,
+PLAN = {"lewam_nosigreg": NEW_SETS, "inverse": NEW_SETS, "sigreg": NEW_SETS,
         **{m: ("scene",) for m in OURS}}
 SEEDS = (0, 1, 2, 3, 4)
-NAMES = {"pldm": "PLDM", "dinowm": "DINO-WM", "lewam_nosigreg": "LeWAM w/o SIGReg", "inverse": "SMWM", "sigreg": "LeWM",
+NAMES = {"lewam_nosigreg": "LeWAM w/o SIGReg", "inverse": "SMWM", "sigreg": "LeWM",
          "policy_goal": "Ours (endpoint + goal)", "policy": "Ours (endpoint)", "policy_delta": "Ours (displacement)",
          "policy_delta_goal": "Ours (displacement + goal)",
-         "tworoom": "TwoRoom", "pusht": "Push-T", "cube": "Cube", "reacher": "Reacher-Random", "reacher_mix": "Reacher-PD",
          "pointmaze_large": "PointMaze-Large", "puzzle": "Puzzle", "scene": "Scene"}
 # (hours, basis)
-M, E = "measured", "estimated"
+E = "estimated"
 HOURS = {
-    ("pldm", "tworoom"): (2.62, M), ("pldm", "pusht"): (6.90, M), ("pldm", "cube"): (8.38, M), ("pldm", "reacher"): (8.12, M),
-    ("pldm", "reacher_mix"): (7.5, E), ("pldm", "pointmaze_large"): (3.5, E), ("pldm", "puzzle"): (8.4, E),
-    ("dinowm", "tworoom"): (7.70, M), ("dinowm", "pusht"): (15.0, M), ("dinowm", "cube"): (13.0, M), ("dinowm", "reacher"): (13.7, M),
-    ("dinowm", "reacher_mix"): (13.5, E), ("dinowm", "pointmaze_large"): (9.0, E), ("dinowm", "puzzle"): (13.0, E),
     ("lewam_nosigreg", "pointmaze_large"): (4.5, E), ("lewam_nosigreg", "puzzle"): (10.1, E),
     ("inverse", "pointmaze_large"): (3.5, E), ("inverse", "puzzle"): (8.8, E),
     ("sigreg", "pointmaze_large"): (3.5, E), ("sigreg", "puzzle"): (8.8, E),
     # Scene: Cube's measured hours of the same method
-    ("pldm", "scene"): (8.4, E), ("dinowm", "scene"): (13.0, E), ("lewam_nosigreg", "scene"): (10.1, E),
-    ("inverse", "scene"): (8.8, E), ("sigreg", "scene"): (8.8, E),
+    ("lewam_nosigreg", "scene"): (10.1, E), ("inverse", "scene"): (8.8, E), ("sigreg", "scene"): (8.8, E),
     # our model on Scene: DelftBlue A100 jobs of the same head input on Cube (the goal-frame runs train slower)
     ("policy_goal", "scene"): (16.5, E), ("policy", "scene"): (9.9, E),
     ("policy_delta", "scene"): (9.6, E), ("policy_delta_goal", "scene"): (15.3, E),

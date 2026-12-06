@@ -5,16 +5,28 @@ own model on OGBench Scene, on another cluster or account. One run = train one m
 one dataset, then evaluate it by planning with CEM: at 30, 10 and 5 iterations for a baseline, 15
 evaluations for a run of our model (section 3). Each run needs one GPU.
 
-- **To do:** 137 runs, about 1,274 GPU hours: `handover/runs_todo.tsv` (written by `make_handover.py`).
-  117 runs (about 1,018 h) are baselines and 20 runs (about 256 h) are our model on Scene.
-- **Done already:** `handover/runs_done.tsv` (8 runs, with their success rates) and, outside this plan,
-  LeWAM without SIGReg on the paper's five datasets (5 seeds each, `baseline_evals_delftblue_20261130.csv`).
-- **Not part of this:** our model on the seven other tasks (we run it), LeWAM with SIGReg.
+- **To do:** 65 runs, about 590 GPU hours: `handover/runs_todo.tsv` (written by `make_handover.py`).
+  45 runs (about 335 h) are baselines and 20 runs (about 256 h) are our model on Scene.
+- **Changed on 2026-12-06 (tag `baselines-v3`):** PLDM and DINO-WM are no longer part of the plan.
+  The project compares against three baselines only: LeWAM without SIGReg, SMWM and LeWM. The 72
+  PLDM and DINO-WM runs are removed from the list; the other 65 runs are the ones of the earlier
+  list. This tag changes the list and this text, not the code or the configs, so runs done with
+  `baselines-v2` stay valid. If you have already done PLDM or DINO-WM runs, please send what you
+  have; nothing has to be redone. Fewer data files are needed now (section 2), and the check of
+  section 4 repeats a LeWAM run instead of a PLDM run.
+- **Done already:** none of the 65 runs (`handover/runs_done.tsv` lists the runs of the plan that
+  have results). On the paper's five datasets, which are outside this plan, the three baselines have
+  five seeds each: SMWM and LeWM in the paper, LeWAM without SIGReg in
+  `baseline_evals_delftblue_20261130.csv`.
+- **Not part of this:** our model on the seven other tasks (we run it), LeWAM with SIGReg, PLDM and
+  DINO-WM.
 - **Tested:** `run_baseline.sh` ran through the short test of section 4 on 2026-12-01 (DelftBlue job
-  1555776, `puzzle_pldm_seed0`: data staging, 10 epochs of 20 batches, checkpoint, one CEM evaluation
-  on 10 tasks). The 50 PointMaze-Large / Puzzle baseline configs have not been trained beyond that,
-  and DINO-WM has only been run on our second cluster (DAIC), with the same code. The 25 Scene
-  baseline configs went through a short smoke test on DAIC (2026-11-28, under the earlier success
+  1555776: data staging, 10 epochs of 20 batches, checkpoint, one CEM evaluation on 10 tasks). That
+  test used the config `puzzle_pldm_seed0`, which has the model and the data loading of SMWM and
+  LeWM and another loss. None of the 30 PointMaze-Large / Puzzle configs of the three baselines has
+  been trained, and LeWAM without SIGReg has been trained on the paper's five datasets only. Of
+  the Scene configs, `scene_sigreg_seed0` and `scene_policy_mlp_c2k1_noact_goalfinal_seed0` went
+  through a short smoke test on our second cluster (2026-11-28, under the earlier success
   rule). Scene's end-effector success rule was added on 2026-12-04 (section 3). Its first version
   stopped every Scene evaluation with an error, because it read the end-effector site before OGBench
   builds the MuJoCo model (at the first reset). This is fixed in this tag, and the Scene task check of
@@ -25,57 +37,54 @@ evaluations for a run of our model (section 3). Each run needs one GPU.
 
 ## 1. What to run
 
-Five baselines on eight tasks and our model on Scene, five seeds each (0 to 4). SMWM and LeWM are the
-paper's two reference methods; PLDM, DINO-WM and LeWAM without SIGReg are external baselines ported
-into this code (see `README.md`). Our model is the world model with the policy head as its regularizer,
-with the four head inputs of the paper's ablation: endpoint input with goal (the paper's model,
-method `policy_goal` in `configs/runs.tsv`), endpoint input without goal (`policy`), displacement
-input (`policy_delta`) and displacement input with goal (`policy_delta_goal`).
+Three baselines on three tasks and our model on Scene, five seeds each (0 to 4). SMWM and LeWM are the
+paper's two reference methods; LeWAM without SIGReg is an external baseline ported into this code
+(see `README.md`). On the paper's five datasets (TwoRoom, Push-T, Cube, Reacher-Random, Reacher-PD)
+the three baselines have their five seeds already. Our model is the world model with the policy head
+as its regularizer, with the four head inputs of the paper's ablation: endpoint input with goal (the
+paper's model, method `policy_goal` in `configs/runs.tsv`), endpoint input without goal (`policy`),
+displacement input (`policy_delta`) and displacement input with goal (`policy_delta_goal`).
 
-| method | TwoRoom | Push-T | Cube | Reacher-Random | Reacher-PD | PointMaze-Large | Puzzle | Scene |
-|---|---|---|---|---|---|---|---|---|
-| PLDM | seeds 1-4 | seeds 1-4 | seeds 1-4 | seeds 1-4 | seeds 0-4 | seeds 0-4 | seeds 0-4 | seeds 0-4 |
-| DINO-WM | seeds 1-4 | seeds 1-4 | seeds 1-4 | seeds 1-4 | seeds 0-4 | seeds 0-4 | seeds 0-4 | seeds 0-4 |
-| LeWAM without SIGReg | done | done | done | done | done | seeds 0-4 | seeds 0-4 | seeds 0-4 |
-| SMWM | done | done | done | done | done | seeds 0-4 | seeds 0-4 | seeds 0-4 |
-| LeWM | done | done | done | done | done | seeds 0-4 | seeds 0-4 | seeds 0-4 |
-| Ours, each of the four head inputs | by us | by us | by us | by us | by us | by us | by us | seeds 0-4 |
+| method | PointMaze-Large | Puzzle | Scene |
+|---|---|---|---|
+| LeWAM without SIGReg | seeds 0-4 | seeds 0-4 | seeds 0-4 |
+| SMWM | seeds 0-4 | seeds 0-4 | seeds 0-4 |
+| LeWM | seeds 0-4 | seeds 0-4 | seeds 0-4 |
+| Ours, each of the four head inputs | by us | by us | seeds 0-4 |
 
 Order (`tier` column of `runs_todo.tsv`):
 
 | tier | what | runs | GPU hours | cumulative |
 |---|---|---:|---:|---:|
-| 1 | seed 0 of every cell that has no result yet | 21 | 194 | 194 |
-| 2 | seeds 1 and 2: three seeds everywhere | 58 | 540 | 734 |
-| 3 | seeds 3 and 4: five seeds everywhere | 58 | 540 | 1274 |
+| 1 | seed 0 of every cell | 13 | 118 | 118 |
+| 2 | seeds 1 and 2: three seeds everywhere | 26 | 236 | 355 |
+| 3 | seeds 3 and 4: five seeds everywhere | 26 | 236 | 591 |
 
-GPU hours of one run (training plus its evaluations):
+GPU hours of one run (training plus its evaluations). All are estimates, since no run of the plan
+has been done:
 
-| method | TwoRoom | Push-T | Cube | Reacher-Random | Reacher-PD | PointMaze-Large | Puzzle | Scene |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| PLDM | 2.6 | 6.9 | 8.4 | 8.1 | ~7.5 | ~3.5 | ~8.4 | ~8.4 |
-| DINO-WM | 7.7 | ~15 | ~13 | ~14 | ~13.5 | ~9 | ~13 | ~13 |
-| LeWAM without SIGReg | 3.6 | 7.7 | 10.1 | 7.8 | 7.4 | ~4.5 | ~10 | ~10 |
-| SMWM, LeWM | | | 8.6-9.0 | | | ~3.5 | ~8.8 | ~8.8 |
-| Ours: endpoint / displacement input | | | | | | | | ~9.9 / ~9.6 |
-| Ours: endpoint / displacement input with goal | | | | | | | | ~16.5 / ~15.3 |
+| method | PointMaze-Large | Puzzle | Scene |
+|---|---:|---:|---:|
+| LeWAM without SIGReg | ~4.5 | ~10 | ~10 |
+| SMWM, LeWM | ~3.5 | ~8.8 | ~8.8 |
+| Ours: endpoint / displacement input | | | ~9.9 / ~9.6 |
+| Ours: endpoint / displacement input with goal | | | ~16.5 / ~15.3 |
 
-Numbers without `~` are durations of finished jobs (PLDM and DINO-WM on an A40, LeWAM, SMWM and LeWM
-on an A100). Numbers with `~` are scaled from the number of training clips, or, for DINO-WM outside
-TwoRoom, put together from runs that were interrupted and resumed. Scene has Cube's arm, actions and
-number of frames, so its hours are Cube's (for our model: our Cube jobs of the same head input on an
-A100; the runs with goal read one more frame per clip, the goal, and train slower). Scene's files are three
-times larger per frame, so Scene runs may take longer where reading the data is the limit, and a run
-with goal can come close to a 24 h wall time: call the script again and it resumes (section 3).
-About 3.8 h of every DINO-WM run are the evaluations: its planner is 30 to 40 times slower than the
-others'. Add 10 to 15 % for failed starts and reruns.
+The hours of PointMaze-Large and Puzzle are scaled from the number of training clips. Scene has
+Cube's arm, actions and number of frames, so its hours are those of our finished Cube jobs on an
+A100: 10.1 h for LeWAM without SIGReg, 8.6 to 9.0 h for SMWM and LeWM, and for our model the Cube
+jobs of the same head input (the runs with goal read one more frame per clip, the goal, and train
+slower). Scene's files are three times larger per frame, so Scene runs may take longer where reading
+the data is the limit, and a run with goal can come close to a 24 h wall time: call the script again
+and it resumes (section 3). Add 10 to 15 % for failed starts and reruns.
 
 ## 2. Setup
 
 ### Code
 The repository at the commit that contains this file; everything needed is under `planning/`.
-`planning/train.py` trains, `planning/eval.py` evaluates, `planning/lewam.py` and `planning/dinowm.py`
-are the two ported models, PLDM is a loss in `train.py` / `module.py`.
+`planning/train.py` trains, `planning/eval.py` evaluates, `planning/lewam.py` is the ported LeWAM
+model. SMWM, LeWM and our model share one encoder and predictor and differ in the loss (`train.py`,
+`module.py`).
 
 ### Two Python environments
 The success rates of the paper were produced with one environment for training and another for
@@ -91,36 +100,38 @@ and `.../cu118`. `stable-worldmodel` must be 0.0.6: every result was produced wi
 The evaluation renders with MuJoCo through EGL (`MUJOCO_GL=egl`), so it needs a GPU node too.
 
 ### Data
-Sixteen files, all in one folder (`DATA`). `runs_todo.tsv` names the three files a run reads: the
-training file, the held-out file used for validation during training, and the held-out file the
-planning tasks are drawn from (for Reacher-PD the last one is `reacher_eval.h5`).
+Eight files, all in one folder (`DATA`): the six files of the three tasks, and the two Push-T files
+for the check of section 4. `runs_todo.tsv` names the three files a run reads: the training file,
+the held-out file used for validation during training, and the held-out file the planning tasks are
+drawn from.
 
 | dataset | files | size | where it comes from |
 |---|---|---:|---|
-| TwoRoom | `tworoom_{train,eval}.h5` | 4.5 + 0.5 GB | LeWM's release (Hugging Face collection `quentinll/lewm`), split 90 / 10 by episode with `planning/scripts/make_episode_splits.py` (seed 3072) |
-| Push-T | `pusht_expert_{train,eval}.h5` | 22.8 + 2.5 GB | same |
-| Cube | `cube_single_expert_{train,eval}.h5` | 41.2 + 4.6 GB | same |
-| Reacher-Random | `reacher_{train,eval}.h5` | 31.5 + 3.5 GB | same |
-| Reacher-PD | `reacher_mix_{train,eval}.h5` | 89.0 + 10.0 GB | generated by us with `planning/scripts/generate_reacher_expert.py` (half scripted PD way-point episodes, half uniform random episodes); you generate it again with the same arguments |
 | PointMaze-Large | `pointmaze_large_{train,eval}.h5` | 8.1 + 0.8 GB | OGBench's `pointmaze-large-navigate-v0` states, rendered by `planning/scripts/convert_pointmaze_ogbench.py` (`experiments/pointmaze/README.md`) |
 | Puzzle | `puzzle_expert_{train,eval}.h5` | 48.0 + 5.3 GB | Hugging Face `LeWAM/lewam-puzzle`, split by `experiments/puzzle/split_puzzle.py` (`experiments/puzzle/README.md`) |
 | Scene | `scene_single_expert_{train,eval}.h5` | 128.1 + 14.2 GB | Hugging Face `galilai-group/ogb_scene_single` (Lance format, 37.6 GB), converted and split by `planning/scripts/convert_scene_lance.py` (see "Building the Scene files" below) |
+| Push-T (for the check only) | `pusht_expert_{train,eval}.h5` | 22.8 + 2.5 GB | LeWM's release (Hugging Face `quentinll/lewm-pusht`), split 90 / 10 by episode with `planning/scripts/make_episode_splits.py` (seed 3072) |
 
-Please build all sixteen files yourself, with the steps of the next two sections. Each step uses
+The files of TwoRoom, Cube, Reacher-Random and Reacher-PD are not needed any more: no remaining run
+reads them. Their build steps are in this file at tag `baselines-v2`. Files that you have built
+already do no harm.
+
+Please build the eight files yourself, with the steps of the next two sections. Each step uses
 the source revision, the script and the arguments that made our files. To check a built file:
 
 ```bash
 python planning/experiments/baselines/data_fingerprint.py $DATA/*.h5
 ```
 
-and compare with `handover/data_fingerprints.tsv` (our fourteen files other than Scene):
+and compare with the rows of your files in `handover/data_fingerprints.tsv` (it lists our fourteen
+files other than Scene):
 
-- TwoRoom, Push-T, Cube, Reacher-Random and Puzzle are downloaded and split, so episodes, rows and
-  all three hashes (episode lengths, actions cast to float32, three frames) must equal ours.
-- PointMaze-Large and Reacher-PD are rendered on your GPU. Episodes, rows and the hashes of the
-  episode lengths and the actions must equal ours. The frame hash may differ: two GPUs, and even two
-  GL contexts on one GPU, do not render bit-identically (our PointMaze files differ from a fresh
-  render by at most 1 of 255, in 0.08 % of the values).
+- Push-T and Puzzle are downloaded and split, so episodes, rows and all three hashes (episode
+  lengths, actions cast to float32, three frames) must equal ours.
+- PointMaze-Large is rendered on your GPU. Episodes, rows and the hashes of the episode lengths and
+  the actions must equal ours. The frame hash may differ: two GPUs, and even two GL contexts on one
+  GPU, do not render bit-identically (our PointMaze files differ from a fresh render by at most 1 of
+  255, in 0.08 % of the values).
 - The file size may differ when a file was written with another compression.
 
 If a hash that must be equal is not, please tell us before any run. The two Scene files are not in
@@ -129,18 +140,16 @@ If a hash that must be equal is not, please tell us before any run. The two Scen
 ### Building the other files
 Everything here runs in the evaluation environment (`EVAL_PY`; it has `huggingface_hub`, `zstandard`,
 `h5py`, `hdf5plugin` and MuJoCo) and needs the `zstd` program (on DelftBlue: `module load 2025 zstd`).
-The downloads (117 GB from Hugging Face, 22 MB from OGBench) run on a login node, since compute nodes
+The downloads (43 GB from Hugging Face, 22 MB from OGBench) run on a login node, since compute nodes
 may have no internet; they can take hours, so use `screen`, `tmux` or `nohup`. Unpacking and
-splitting run in a CPU job (we used 8 cores and 31 GB of RAM), the two rendered datasets on a GPU
+splitting run in a CPU job (we used 8 cores and 31 GB of RAM), the PointMaze rendering on a GPU
 node. Times we measured: Puzzle split 37 minutes on 8 cores, PointMaze rendering 25 minutes on one
-A100 (8 render processes), Reacher-PD 2 hours 4 minutes (train file) and 14 minutes (eval file) on
-one V100 with 8 cores. We did not time the unpacking and splitting of LeWM's four datasets (probably
-about 2 hours). Disk: 415 GB at the end (with Scene). While a dataset is built, its downloads and
-unpacked files need more room: up to about 300 GB for LeWM's four datasets together, 115 GB for
-Puzzle and 180 GB for Scene. They can be deleted once the fingerprints match. On DelftBlue, /scratch
-deletes files by their modification time (after about three months), and `tar` gives unpacked files
-the time stamps stored in the archive (from before March 2026) unless it gets `-m`, so please keep
-the `-m` below.
+A100 (8 render processes). We did not time the unpacking and splitting of Push-T. Disk: 230 GB at
+the end (with Scene). While a dataset is built, its downloads and unpacked files need more room:
+115 GB for Puzzle, 180 GB for Scene, and about 40 GB for Push-T (the download and the unpacked file;
+not measured). They can be deleted once the fingerprints match. On DelftBlue, /scratch deletes files
+by their modification time (after about three months), and an unpacked file can carry an old time
+stamp, so please keep the `touch` commands below.
 
 In every shell (login node and jobs), from the repository's root:
 
@@ -148,42 +157,31 @@ In every shell (login node and jobs), from the repository's root:
 REPO=$PWD DATA=/path/to/data EVAL_PY=/path/to/eval-env/bin/python
 ```
 
-**LeWM's datasets (TwoRoom, Push-T, Cube, Reacher-Random).** Download the four archives (3.4, 13.1,
-46.2 and 23.8 GB) on a login node, at the revisions we used, and check them. All four lines must end
-with `OK`:
+**Push-T (for the check of section 4 only).** Download the archive (13.1 GB) on a login node, at the
+revision we used, and check it. The line must end with `OK`:
 
 ```bash
 cd $DATA
-$EVAL_PY -c "from huggingface_hub import hf_hub_download as d; d('quentinll/lewm-tworooms', 'tworoom.tar.zst', repo_type='dataset', revision='6903a2de048b13819d812da0b4dd661290bc01e4', local_dir='.')"
 $EVAL_PY -c "from huggingface_hub import hf_hub_download as d; d('quentinll/lewm-pusht', 'pusht_expert_train.h5.zst', repo_type='dataset', revision='655cd446b9929369d7d406001da85c15d1457850', local_dir='.')"
-$EVAL_PY -c "from huggingface_hub import hf_hub_download as d; d('quentinll/lewm-cube', 'cube_single_expert.tar.zst', repo_type='dataset', revision='02a19a67a0dc8c9d6215f89c19e0a597691e152a', local_dir='.')"
-$EVAL_PY -c "from huggingface_hub import hf_hub_download as d; d('quentinll/lewm-reacher', 'reacher.tar.zst', repo_type='dataset', revision='e70a080d0d04c6072123c9ebd343acf7fff28dbf', local_dir='.')"
-echo "494b1a02f0765cd9a0d9daf1786c419ced1009977fc45d01e3158932f8d080ca  tworoom.tar.zst" | sha256sum -c -
 echo "7cfbd6d90fa2f27876379a5ff169715a36ed82edbda64f9e5b5bfa34d212f318  pusht_expert_train.h5.zst" | sha256sum -c -
-echo "3725d6a01abd492164441ef0a27e588f52b94a118fab56b96987b1a34a6c2600  cube_single_expert.tar.zst" | sha256sum -c -
-echo "4ff2385e49712caa89f21b8e0a246e2614b621d3f22cf2d1224d845e879a1cc2  reacher.tar.zst" | sha256sum -c -
 ```
 
 Then unpack and split in the CPU job. `pusht_expert_train.h5.zst` is the whole Push-T dataset despite
-its name, so it is unpacked as `pusht_expert.h5`. `make_episode_splits.py` splits each of the four
-files 90 / 10 by episode (seed 3072) into `<name>_train.h5` and `<name>_eval.h5`:
+its name, so it is unpacked as `pusht_expert.h5`. `make_episode_splits.py` splits it 90 / 10 by
+episode (seed 3072) into `pusht_expert_train.h5` and `pusht_expert_eval.h5`:
 
 ```bash
 module load 2025 zstd
 export BLOSC_NTHREADS=8
 cd $DATA
-tar -I zstd -xmf tworoom.tar.zst
-tar -I zstd -xmf cube_single_expert.tar.zst
-tar -I zstd -xmf reacher.tar.zst
 zstd -d pusht_expert_train.h5.zst -o pusht_expert.h5 && touch pusht_expert.h5
 $EVAL_PY $REPO/planning/scripts/make_episode_splits.py --root $DATA
 ```
 
-The split script expects the four unpacked files `tworoom.h5`, `cube_single_expert.h5`,
-`reacher.h5` and `pusht_expert.h5` in `$DATA` (if an archive unpacks into a subfolder, move its file
-up) and prints their episode counts: 10,000, 10,000, 10,000 and 18,685 in our run. When the
-fingerprints of the eight split files match, delete the four downloads and the four unpacked files
-(not `pusht_expert_train.h5`, which is a split file).
+The split script prints `[skip] ... missing` for the three other datasets of LeWM's release, which
+are not needed, and the episode count of Push-T: 18,685 in our run. When the fingerprints of the two
+split files match, delete the download and the unpacked `pusht_expert.h5` (not
+`pusht_expert_train.h5`, which is a split file).
 
 **Puzzle.** Download (30.2 GB) and check on a login node, then unpack (84.2 GB) and split in the CPU
 job. `split_puzzle.py` applies the same split rule, compares both files with the source and ends with
@@ -218,26 +216,6 @@ MUJOCO_GL=egl $EVAL_PY $REPO/planning/scripts/convert_pointmaze_ogbench.py $DATA
 ```
 
 It writes `pointmaze_large_train.h5` (1,000 episodes) and `pointmaze_large_eval.h5` (100 episodes).
-
-**Reacher-PD.** Generated in the Reacher simulator on a GPU node with 8 cores, nothing to download.
-These are the commands that made our two files (on a V100):
-
-```bash
-export MUJOCO_GL=egl OMP_NUM_THREADS=4
-$EVAL_PY $REPO/planning/scripts/generate_reacher_expert.py --name reacher_mix_train --episodes 9000 --seed 0 \
-    --out $DATA --num-envs 8 --kp 0.7 --kd 0.05 --noise 0.3 --wrist-range 2.79 --random-episode-prob 0.5
-$EVAL_PY $REPO/planning/scripts/generate_reacher_expert.py --name reacher_mix_eval --episodes 1000 --seed 100000 \
-    --out $DATA --num-envs 8 --kp 0.7 --kd 0.05 --noise 0.3 --wrist-range 2.79 --random-episode-prob 0.5
-```
-
-Please keep `--num-envs 8`: the 8 parallel episodes draw from one random generator, so another
-number gives other episodes. The code these commands run has not changed since our files were made,
-and the environment that made them has exactly the packages of `requirements_eval_env.txt`. On
-2026-12-04 we generated the first 8 training episodes again with the first command (8 episodes
-instead of 9,000): actions, joint positions and velocities, and rewards are bit-identical to our
-file. That test ran on a node without a GPU, where MuJoCo renders in software, and its frames differ
-clearly from ours (2.6 of 255 on average). So please generate on a GPU node. There we expect
-differences in single pixels at most, as for PointMaze, but we have not measured them for Reacher.
 
 ### Building the Scene files
 Our two Scene files are on a storage that you cannot reach, so please build them from the public
@@ -296,11 +274,6 @@ Our files were made on 2026-11-28 by the same converter on our other cluster
 (`prepare_scene_daic.sbatch`). `prepare_data.sbatch` is its DelftBlue version and has not been run
 yet.
 
-### DINOv2 weights
-DINO-WM loads `facebook/dinov2-small` through `transformers`. On a cluster whose compute nodes have no
-internet, download it once on a login node into the Hugging Face cache and run the jobs with
-`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` and `HF_HOME` pointing to that cache.
-
 ## 3. Running one run
 
 `run_baseline.sh` trains and evaluates one run (a baseline or our model) and assumes no scheduler:
@@ -308,7 +281,7 @@ internet, download it once on a login node into the Hugging Face cache and run t
 ```bash
 export DATA=/path/to/data OUT=/path/to/output
 export TRAIN_PY=/path/to/train-env/bin/python EVAL_PY=/path/to/eval-env/bin/python
-bash planning/experiments/baselines/run_baseline.sh pusht_pldm_seed0
+bash planning/experiments/baselines/run_baseline.sh puzzle_sigreg_seed0
 ```
 
 Optional: `NUM_WORKERS` (default 8), `STAGE` (a node-local folder; the run's two data files are copied
@@ -365,7 +338,7 @@ mean nothing, every step must run):
 
 ```bash
 OUT=/path/to/test-output TRAIN_OVERRIDES="+trainer.limit_train_batches=20 trainer.val_check_interval=20 trainer.limit_val_batches=2" \
-  bash planning/experiments/baselines/run_baseline.sh tworoom_pldm_seed0 "cem3:solver.n_steps=3 eval.num_eval=10"
+  bash planning/experiments/baselines/run_baseline.sh pointmaze_large_sigreg_seed0 "cem3:solver.n_steps=3 eval.num_eval=10"
 ```
 
 Use a separate `OUT` for it, so that the test model is not taken for a finished run. Then, before
@@ -373,14 +346,29 @@ tier 1, repeat one finished run and compare:
 
 | run | hours | CEM 30 / 10 / 5 that we obtained |
 |---|---:|---|
-| `pusht_pldm_seed0` | 6.9 | 73 / 69 / 60 |
-| `tworoom_pldm_seed0` | 2.6 | 99 / 98 / 99 (quick, but TwoRoom is saturated and says little) |
+| `pusht_lewam_nosigreg_seed1` | 7.5 | 67 / 70 / 58 |
 
-The seeds are fixed, so the numbers should come out close; how close across GPU types and driver
-versions has not been measured. A difference of more than a few points on Push-T means the setup
-differs (data, package versions, evaluation environment). `test_lewam_port.py <dataset file>` runs CPU
-checks of the LeWAM port (parameter count 15,962,402 for 2-D actions, training step in bf16, planning
-equal to training dynamics).
+This is LeWAM without SIGReg on Push-T, trained and evaluated in one job on an A100 (DelftBlue job
+1501901). The seeds are fixed, so the numbers should come out close; how close across GPU types and
+driver versions has not been measured. For scale: over its five training seeds this method has a
+standard deviation of about 5 points on Push-T. A difference well beyond that means the setup
+differs (data, package versions, evaluation environment). If you have already repeated
+`pusht_pldm_seed0` (73 / 69 / 60) as the earlier version of this file asked, that check stands and
+this one is not needed.
+
+`test_lewam_port.py` runs CPU checks of the LeWAM port on one config and its training file
+(parameter count, data samples against direct reads of the file, training step in bf16, planning
+equal to training dynamics), from the `planning` directory with the training environment:
+
+```bash
+$TRAIN_PY experiments/baselines/test_lewam_port.py experiments/baselines/configs/<run>.yaml $DATA
+```
+
+LeWAM without SIGReg has not been run on PointMaze-Large, Puzzle and Scene, and this check has not
+been run on their files either. Before the first LeWAM run on each of the three, please run it with
+`pointmaze_large_lewam_nosigreg_seed0`, `puzzle_lewam_nosigreg_seed0` and
+`scene_lewam_nosigreg_seed0`. Its last line must be `RESULT OK`. If a line starts with `FAIL`,
+please tell us before training.
 
 Before the first Scene run, check the Scene files and the success rule on a GPU node with the
 evaluation environment (no model needed; a few minutes):
@@ -408,8 +396,9 @@ With `STAGE`, a Scene run copies 142 GB to the node's local disk (each run its o
 
 ## 5. Hardware
 
-- One GPU per run. All baselines were trained and evaluated at batch 256 in bf16 on 48 GB cards
-  (A40, L40) and on an 80 GB A100; our model only on 80 GB A100s. The peak GPU memory was not
+- One GPU per run. All baseline runs so far (including PLDM and DINO-WM, which are no longer part
+  of the plan) were trained and evaluated at batch 256 in bf16 on 48 GB cards (A40, L40) and on an
+  80 GB A100; our model only on 80 GB A100s. The peak GPU memory was not
   recorded: an 80 GB A100 is safe, a 40 GB card is untested, and a 9.5 GiB slice is too small for
   batch 256.
 - An A40 trains about as fast as an A100 here (data loading is the limit), but plans 1.3 to 1.8 times

@@ -8,6 +8,8 @@
 # $B/code/<timestamp>, so later edits do not change queued jobs, and skips runs that are already
 # queued or running (by job name), already evaluated (every eval has a metrics.json), or whose data
 # files are missing. A run with only some of its evals is resubmitted for the missing ones.
+# Since 2026-12-06 PLDM and DINO-WM are no longer run (the baselines are LeWM, SMWM and LeWAM without
+# SIGReg), but configs/runs.tsv still lists them: always pass --only, e.g. --only '_(lewam_nosigreg|sigreg|inverse)'.
 set -euo pipefail
 DRY=0; ONLY=.; CLUSTER=daic
 while [ $# -gt 0 ]; do

@@ -1,9 +1,1 @@
 run	method	task	seed	cem30	cem10	cem5
-cube_dinowm_seed0	DINO-WM	Cube	0	64	69	66
-cube_pldm_seed0	PLDM	Cube	0	57	62	64
-pusht_dinowm_seed0	DINO-WM	Push-T	0	67	63	58
-pusht_pldm_seed0	PLDM	Push-T	0	73	69	60
-reacher_dinowm_seed0	DINO-WM	Reacher-Random	0	64	65	63
-reacher_pldm_seed0	PLDM	Reacher-Random	0	68	72	73
-tworoom_dinowm_seed0	DINO-WM	TwoRoom	0	100	100	100
-tworoom_pldm_seed0	PLDM	TwoRoom	0	99	98	99
